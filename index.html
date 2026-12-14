@@ -286,85 +286,93 @@
 
   <script>
     /* =========================================================================
-       1. RETRO WEB AUDIO API SOUND ENGINE
+       1. RETRO 32-BIT SOUND EFFECTS ENGINE (Web Audio API)
        ========================================================================= */
     const SoundFX = {
       enabled: true,
       ctx: null,
-      init() {
+
+      getCtx() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) this.ctx = new AudioCtx();
         }
         if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
+          this.ctx.resume().catch(() => {});
         }
+        return this.ctx;
       },
+
       toggle() {
         this.enabled = !this.enabled;
         const btn = document.getElementById('sound-toggle-btn');
-        if (btn) btn.textContent = this.enabled ? '🔊 SFX' : '🔇 MUTE';
+        if (btn) btn.textContent = this.enabled ? '🔊 SFX' : '🔇 Muted';
         if (this.enabled) this.play('click');
       },
-      tone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+
+      tone(freq, dur = 0.1, type = 'square', gainVal = 0.08, delay = 0) {
         if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
+        try {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (e) {}
       },
-      play(effect) {
+
+      play(kind) {
         if (!this.enabled) return;
-        switch (effect) {
+        switch (kind) {
           case 'click':
             this.tone(520, 0.06, 'square', 0.06);
-            this.tone(780, 0.05, 'square', 0.05, 0.03);
-            break;
-          case 'correct':
-            this.tone(523.25, 0.1, 'square', 0.08, 0);
-            this.tone(659.25, 0.1, 'square', 0.08, 0.09);
-            this.tone(783.99, 0.16, 'square', 0.09, 0.18);
-            this.tone(1046.5, 0.22, 'square', 0.09, 0.28);
-            break;
-          case 'wrong':
-            this.tone(220, 0.14, 'sawtooth', 0.09, 0);
-            this.tone(165, 0.25, 'sawtooth', 0.09, 0.14);
-            break;
-          case 'tick':
-            this.tone(880, 0.04, 'triangle', 0.05);
             break;
           case 'join':
-            this.tone(440, 0.08, 'square', 0.06, 0);
-            this.tone(660, 0.12, 'square', 0.06, 0.08);
+            this.tone(440, 0.08, 'square', 0.07, 0);
+            this.tone(660, 0.12, 'square', 0.07, 0.07);
+            break;
+          case 'correct':
+            this.tone(523.25, 0.09, 'square', 0.08, 0);
+            this.tone(659.25, 0.09, 'square', 0.08, 0.08);
+            this.tone(783.99, 0.16, 'square', 0.08, 0.16);
+            break;
+          case 'wrong':
+            this.tone(220, 0.12, 'sawtooth', 0.08, 0);
+            this.tone(155, 0.22, 'sawtooth', 0.08, 0.11);
+            break;
+          case 'tick':
+            this.tone(880, 0.05, 'triangle', 0.07);
             break;
           case 'cutscene':
-            [392, 523.25, 659.25, 783.99].forEach((f, i) => {
-              this.tone(f, 0.11, 'square', 0.07, i * 0.08);
-            });
+            this.tone(330, 0.09, 'square', 0.07, 0);
+            this.tone(440, 0.09, 'square', 0.07, 0.09);
+            this.tone(554.37, 0.09, 'square', 0.07, 0.18);
+            this.tone(659.25, 0.18, 'square', 0.08, 0.27);
             break;
           case 'boss':
-            [185, 220, 185, 246.94, 185, 277.18].forEach((f, i) => {
-              this.tone(f, 0.12, 'sawtooth', 0.08, i * 0.1);
-            });
+            this.tone(196, 0.14, 'sawtooth', 0.09, 0);
+            this.tone(185, 0.14, 'sawtooth', 0.09, 0.15);
+            this.tone(174.6, 0.14, 'sawtooth', 0.09, 0.30);
+            this.tone(293.6, 0.26, 'square', 0.09, 0.45);
             break;
           case 'drumroll':
-            for (let i = 0; i < 12; i++) {
-              this.tone(180 + i * 28, 0.05, 'triangle', 0.07, i * 0.08);
+            for (let i = 0; i < 8; i++) {
+              this.tone(140 + i * 25, 0.06, 'triangle', 0.07, i * 0.09);
             }
             break;
           case 'fanfare':
-            [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-              this.tone(f, i === 6 ? 0.55 : 0.12, 'square', 0.08, i * 0.11);
-            });
+            this.tone(523.25, 0.11, 'square', 0.08, 0);
+            this.tone(659.25, 0.11, 'square', 0.08, 0.11);
+            this.tone(783.99, 0.11, 'square', 0.08, 0.22);
+            this.tone(1046.5, 0.32, 'square', 0.09, 0.33);
             break;
         }
       }
@@ -501,36 +509,71 @@
     };
 
     /* =========================================================================
-       4. 32-BIT PIXEL AVATAR ENGINE (16x16 Sprite Canvas)
+       4. 32-BIT PIXEL AVATAR ENGINE (28 PRESET SPRITES)
        ========================================================================= */
     const AvatarEngine = {
-      skins: ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#6ee7b7', '#93c5fd', '#f9a8d4'],
+      skins: ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#6ee7b7', '#93c5fd', '#f9a8d4', '#cbd5e1', '#fde047'],
       hairColors: ['#1e1b4b', '#7c2d12', '#facc15', '#ef4444', '#ec4899', '#22c55e', '#38bdf8', '#f8fafc'],
       shirtColors: ['#3b82f6', '#ef4444', '#22c55e', '#a855f7', '#f59e0b', '#ec4899', '#14b8a6', '#334155'],
-      hats: ['Short Hair', 'Spiky', 'Cap', 'Crown', 'Wizard', 'Headphones', 'Beanie', 'Halo'],
-      expressions: ['Happy', 'Cool Shades', 'Surprised', 'Wink', 'Cat Smile'],
-      accessories: ['None', 'Bowtie', 'Star Badge', 'Scarf', 'Cape'],
+      presetCache: {},
+
+      presets: [
+        { id: 'pixel-knight', name: 'Pixel Knight', tag: 'Hero', bg: '#1e3a8a', cfg: { skin: 1, hat: 8, hairColor: 3, expression: 0, shirtColor: 7, accessory: 4 } },
+        { id: 'cyber-bot', name: 'Cyber Bot', tag: 'Sci-Fi', bg: '#0f766e', cfg: { skin: 8, hat: 5, hairColor: 6, expression: 1, shirtColor: 0, accessory: 2 } },
+        { id: 'astro-ace', name: 'Astro Ace', tag: 'Sci-Fi', bg: '#1d4ed8', cfg: { skin: 2, hat: 11, hairColor: 7, expression: 0, shirtColor: 0, accessory: 2 } },
+        { id: 'neon-wizard', name: 'Neon Wizard', tag: 'Magic', bg: '#581c87', cfg: { skin: 0, hat: 4, hairColor: 4, expression: 3, shirtColor: 3, accessory: 2 } },
+        { id: 'pixel-monarch', name: 'Pixel Monarch', tag: 'Royal', bg: '#78350f', cfg: { skin: 3, hat: 3, hairColor: 0, expression: 0, shirtColor: 3, accessory: 4 } },
+        { id: 'shadow-ninja', name: 'Shadow Ninja', tag: 'Hero', bg: '#1e1b4b', cfg: { skin: 1, hat: 10, hairColor: 0, expression: 1, shirtColor: 7, accessory: 3 } },
+        { id: 'zorp-alien', name: 'Zorp Alien', tag: 'Sci-Fi', bg: '#065f46', cfg: { skin: 5, hat: 12, hairColor: 5, expression: 2, shirtColor: 3, accessory: 0 } },
+        { id: 'neko-gamer', name: 'Neko Gamer', tag: 'Cute', bg: '#831843', cfg: { skin: 0, hat: 9, hairColor: 4, expression: 4, shirtColor: 5, accessory: 1 } },
+        { id: 'dj-8bit', name: 'DJ 8-Bit', tag: 'Music', bg: '#312e81', cfg: { skin: 4, hat: 5, hairColor: 2, expression: 1, shirtColor: 5, accessory: 0 } },
+        { id: 'halo-hero', name: 'Halo Hero', tag: 'Magic', bg: '#1e40af', cfg: { skin: 1, hat: 7, hairColor: 2, expression: 0, shirtColor: 6, accessory: 4 } },
+        { id: 'turbo-skater', name: 'Turbo Skater', tag: 'Arcade', bg: '#9a3412', cfg: { skin: 2, hat: 2, hairColor: 3, expression: 3, shirtColor: 4, accessory: 0 } },
+        { id: 'cozy-coder', name: 'Cozy Coder', tag: 'Arcade', bg: '#115e59', cfg: { skin: 0, hat: 6, hairColor: 6, expression: 0, shirtColor: 2, accessory: 3 } },
+        { id: 'dapper-duke', name: 'Dapper Duke', tag: 'Royal', bg: '#3b0764', cfg: { skin: 1, hat: 13, hairColor: 0, expression: 0, shirtColor: 7, accessory: 1 } },
+        { id: 'flame-punk', name: 'Flame Punk', tag: 'Hero', bg: '#7f1d1d', cfg: { skin: 2, hat: 1, hairColor: 3, expression: 1, shirtColor: 1, accessory: 0 } },
+        { id: 'frost-mage', name: 'Frost Mage', tag: 'Magic', bg: '#0c4a6e', cfg: { skin: 6, hat: 4, hairColor: 6, expression: 0, shirtColor: 0, accessory: 3 } },
+        { id: 'bubble-pop', name: 'Bubble Pop', tag: 'Cute', bg: '#9d174d', cfg: { skin: 7, hat: 9, hairColor: 7, expression: 4, shirtColor: 5, accessory: 1 } },
+        { id: 'gold-champ', name: 'Gold Champ', tag: 'Royal', bg: '#854d0e', cfg: { skin: 9, hat: 3, hairColor: 2, expression: 1, shirtColor: 4, accessory: 2 } },
+        { id: 'retro-scout', name: 'Retro Scout', tag: 'Arcade', bg: '#14532d', cfg: { skin: 3, hat: 2, hairColor: 5, expression: 0, shirtColor: 2, accessory: 3 } },
+        { id: 'star-captain', name: 'Star Captain', tag: 'Sci-Fi', bg: '#1e3a8a', cfg: { skin: 4, hat: 11, hairColor: 6, expression: 1, shirtColor: 1, accessory: 4 } },
+        { id: 'mint-shinobi', name: 'Mint Shinobi', tag: 'Hero', bg: '#134e4a', cfg: { skin: 0, hat: 10, hairColor: 5, expression: 3, shirtColor: 6, accessory: 2 } },
+        { id: 'cosmic-cat', name: 'Cosmic Cat', tag: 'Cute', bg: '#4c1d95', cfg: { skin: 6, hat: 9, hairColor: 0, expression: 4, shirtColor: 3, accessory: 2 } },
+        { id: 'thunder-kid', name: 'Thunder Kid', tag: 'Hero', bg: '#713f12', cfg: { skin: 1, hat: 1, hairColor: 2, expression: 3, shirtColor: 0, accessory: 4 } },
+        { id: 'emerald-sage', name: 'Emerald Sage', tag: 'Magic', bg: '#064e3b', cfg: { skin: 3, hat: 4, hairColor: 5, expression: 0, shirtColor: 2, accessory: 3 } },
+        { id: 'galaxy-bot', name: 'Galaxy Bot', tag: 'Sci-Fi', bg: '#312e81', cfg: { skin: 8, hat: 12, hairColor: 4, expression: 1, shirtColor: 3, accessory: 4 } },
+        { id: 'chill-vibes', name: 'Chill Vibes', tag: 'Music', bg: '#1e293b', cfg: { skin: 4, hat: 6, hairColor: 3, expression: 1, shirtColor: 6, accessory: 0 } },
+        { id: 'iron-guard', name: 'Iron Guard', tag: 'Royal', bg: '#334155', cfg: { skin: 2, hat: 8, hairColor: 2, expression: 0, shirtColor: 1, accessory: 1 } },
+        { id: 'pixel-magician', name: 'Magician', tag: 'Magic', bg: '#581c87', cfg: { skin: 0, hat: 13, hairColor: 4, expression: 3, shirtColor: 3, accessory: 1 } },
+        { id: 'super-rookie', name: 'Super Rookie', tag: 'Arcade', bg: '#0369a1', cfg: { skin: 1, hat: 0, hairColor: 1, expression: 0, shirtColor: 0, accessory: 4 } }
+      ],
+
+      defaultPreset() {
+        return this.presets[0];
+      },
+
+      getPresetById(id) {
+        return this.presets.find((p) => p.id === id) || this.presets[0];
+      },
+
+      randomPreset() {
+        return this.presets[Math.floor(Math.random() * this.presets.length)];
+      },
 
       defaultConfig() {
-        return {
-          skin: 1,
-          hat: 1,
-          hairColor: 3,
-          expression: 0,
-          shirtColor: 0,
-          accessory: 2
-        };
+        return { ...this.presets[0].cfg };
       },
 
       randomConfig() {
-        return {
-          skin: Math.floor(Math.random() * this.skins.length),
-          hat: Math.floor(Math.random() * this.hats.length),
-          hairColor: Math.floor(Math.random() * this.hairColors.length),
-          expression: Math.floor(Math.random() * this.expressions.length),
-          shirtColor: Math.floor(Math.random() * this.shirtColors.length),
-          accessory: Math.floor(Math.random() * this.accessories.length)
-        };
+        return { ...this.randomPreset().cfg };
+      },
+
+      getPresetDataURL(preset) {
+        if (!preset) return '';
+        if (!this.presetCache[preset.id]) {
+          this.presetCache[preset.id] = this.toDataURL(preset.cfg);
+        }
+        return this.presetCache[preset.id];
       },
 
       draw(canvas, cfg) {
@@ -613,6 +656,43 @@
           case 7: // Halo
             px(4, 3, 8, 2, hair);
             px(5, 0, 6, 1, '#fde047');
+            break;
+          case 8: // Knight Helmet
+            px(3, 2, 10, 3, '#94a3b8');
+            px(4, 1, 8, 1, '#cbd5e1');
+            px(7, 0, 2, 2, hair);
+            px(3, 5, 1, 4, '#94a3b8');
+            px(12, 5, 1, 4, '#94a3b8');
+            break;
+          case 9: // Cat Ears
+            px(4, 3, 8, 2, hair);
+            px(4, 1, 2, 2, hair);
+            px(10, 1, 2, 2, hair);
+            px(5, 2, 1, 1, '#f9a8d4');
+            px(10, 2, 1, 1, '#f9a8d4');
+            break;
+          case 10: // Ninja Headband
+            px(4, 3, 8, 2, '#1e293b');
+            px(3, 4, 10, 1, hair);
+            px(13, 4, 2, 1, hair);
+            px(13, 5, 1, 2, hair);
+            break;
+          case 11: // Space Helmet
+            px(3, 1, 10, 3, '#f8fafc');
+            px(2, 3, 1, 7, '#e2e8f0');
+            px(13, 3, 1, 7, '#e2e8f0');
+            px(4, 4, 8, 1, '#38bdf8');
+            break;
+          case 12: // Alien Antennae
+            px(5, 1, 1, 2, hair);
+            px(10, 1, 1, 2, hair);
+            px(4, 0, 2, 1, '#fde047');
+            px(10, 0, 2, 1, '#fde047');
+            break;
+          case 13: // Top Hat
+            px(2, 3, 12, 1, '#0f172a');
+            px(4, 0, 8, 3, '#1e293b');
+            px(4, 2, 8, 1, hair);
             break;
         }
 
@@ -800,19 +880,20 @@
     }
 
     function loadSavedStudent() {
-      const defCfg = AvatarEngine.defaultConfig();
+      const defPreset = AvatarEngine.defaultPreset();
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.STUDENT);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const cfg = parsed.avatarCfg || defCfg;
+          const preset = AvatarEngine.getPresetById(parsed.avatarId);
           return {
             uid: parsed.uid || ('stu-' + Math.random().toString(36).slice(2, 9)),
             name: parsed.name || NameGen.generate(),
             schoolEmail: parsed.schoolEmail || '',
             nameMode: parsed.nameMode || 'custom',
-            avatarCfg: cfg,
-            avatarUrl: AvatarEngine.toDataURL(cfg)
+            avatarId: preset.id,
+            avatarCfg: { ...preset.cfg },
+            avatarUrl: AvatarEngine.getPresetDataURL(preset)
           };
         }
       } catch (e) {
@@ -823,8 +904,9 @@
         name: NameGen.generate(),
         schoolEmail: '',
         nameMode: 'custom',
-        avatarCfg: defCfg,
-        avatarUrl: AvatarEngine.toDataURL(defCfg)
+        avatarId: defPreset.id,
+        avatarCfg: { ...defPreset.cfg },
+        avatarUrl: AvatarEngine.getPresetDataURL(defPreset)
       };
     }
 
@@ -2161,10 +2243,13 @@ Return ONLY a valid JSON array of objects with this exact schema:
                     <div class="w-32 h-32 mx-auto pixel-box-sm bg-[#231e4a] flex items-center justify-center">
                       <img src="${sp.avatarUrl}" alt="Player Avatar" class="w-28 h-28 pixelated animate-pixel-bounce" />
                     </div>
-                    <div class="font-display font-bold text-xl text-white truncate">${escapeHtml(sp.name)}</div>
+                    <div>
+                      <div class="font-display font-bold text-xl text-white truncate">${escapeHtml(sp.name)}</div>
+                      <div class="font-silk text-[11px] text-sky-300 mt-0.5">${escapeHtml(AvatarEngine.getPresetById(sp.avatarId).name)}</div>
+                    </div>
                     <div class="flex flex-wrap justify-center gap-2">
                       <button onclick="App.navigate('avatar')" class="pixel-btn bg-pink-600 text-white px-4 py-2 font-silk text-xs">
-                        🎨 Customize Avatar
+                        👾 Choose Avatar (${AvatarEngine.presets.length})
                       </button>
                       <button onclick="App.requestTeacherAccess('studio')" class="pixel-btn bg-emerald-600 text-white px-4 py-2 font-silk text-xs">
                         🏫 Teacher Mode
@@ -2175,33 +2260,31 @@ Return ONLY a valid JSON array of objects with this exact schema:
               </div>
             </div>
 
-            <!-- Featured Playable Question Sets -->
+            <!-- Featured Quick-Play Question Sets -->
             <div class="space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="font-pixel text-sm sm:text-base text-yellow-400">⚡ READY-TO-PLAY QUESTS</h2>
-                <button onclick="App.requestTeacherAccess('studio')" class="pixel-btn bg-blue-600 text-white px-3 py-1.5 font-silk text-xs">
-                  + Create / Edit Sets
-                </button>
+                <h2 class="font-pixel text-sm sm:text-base text-yellow-400">🕹️ QUICK-PLAY ARCADE SETS</h2>
+                <span class="font-silk text-xs text-sky-300">Try Solo Test Play with animated bots & cutscenes!</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${State.questionSets.map((set) => `
+                ${State.questionSets.map((s) => `
                   <div class="pixel-box bg-[#1d1a3b] p-5 flex flex-col justify-between gap-4">
                     <div class="space-y-2">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="px-2 py-0.5 bg-[#2b2659] text-sky-300 font-silk text-[10px] rounded">${escapeHtml(set.subject || 'General')}</span>
-                        <span class="px-2 py-0.5 bg-amber-400/20 text-yellow-300 font-silk text-[10px] rounded">⏱ ${set.defaultTimer || 10}s • ${set.questions.length} Qs</span>
+                        <span class="px-2 py-0.5 rounded bg-[#26224d] font-silk text-[10px] text-sky-300">${escapeHtml(s.subject || 'General')}</span>
+                        <span class="font-silk text-[10px] text-yellow-300">${s.questions.length} Qs • ⏱ ${s.defaultTimer || 10}s</span>
                       </div>
-                      <h3 class="font-display font-bold text-lg text-white">${escapeHtml(set.title)}</h3>
-                      <p class="text-xs text-slate-300">${escapeHtml(set.description || 'Classroom arcade quiz set.')}</p>
+                      <h3 class="font-display font-bold text-lg text-white">${escapeHtml(s.title)}</h3>
+                      <p class="text-xs text-slate-300">${escapeHtml(s.description || 'Classroom arcade quiz set.')}</p>
                     </div>
-                    <div class="flex gap-2 pt-2 border-t-2 border-[#2d2859]">
-                      <button onclick="GameEngine.startSoloPlay(State.questionSets.find(s=>s.id==='${escapeHtml(set.id)}'))"
-                        class="pixel-btn flex-1 bg-blue-600 text-white py-2 font-silk text-xs">
-                        🎮 Solo Play
+                    <div class="flex gap-2">
+                      <button onclick="GameEngine.startSoloPlay(State.questionSets.find(x=>x.id==='${escapeHtml(s.id)}'))"
+                        class="pixel-btn flex-1 bg-amber-400 text-[#090814] font-bold py-2 font-silk text-xs">
+                        ▶ Solo Play
                       </button>
-                      <button onclick="App.hostSetFromHome('${escapeHtml(set.id)}')"
-                        class="pixel-btn flex-1 bg-emerald-500 text-[#090814] font-bold py-2 font-silk text-xs">
-                        📡 Host Live
+                      <button onclick="App.hostFromHome('${escapeHtml(s.id)}')"
+                        class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-3 py-2 font-silk text-xs">
+                        📡 Host
                       </button>
                     </div>
                   </div>
@@ -2212,14 +2295,14 @@ Return ONLY a valid JSON array of objects with this exact schema:
         `;
       },
 
-      hostSetFromHome(setId) {
+      hostFromHome(setId) {
+        State.activeSetId = setId;
         if (!State.teacherUnlocked) {
           this.openAuthModal('studio');
-          showToast('Unlock Teacher Mode (password: Rocky) to host live games!', 'warn');
           return;
         }
-        const set = State.questionSets.find((s) => s.id === setId);
-        if (set) GameEngine.hostGame(set);
+        const s = State.questionSets.find((x) => x.id === setId);
+        if (s) GameEngine.hostGame(s);
       },
 
       updateStudentName(val) {
@@ -2234,107 +2317,71 @@ Return ONLY a valid JSON array of objects with this exact schema:
 
       rollRandomStudentName() {
         SoundFX.play('click');
-        State.studentProfile.name = NameGen.generate();
+        const fun = NameGen.generate();
+        State.studentProfile.name = fun;
         State.saveStudent();
+        const input = document.getElementById('student-name-input');
+        if (input) input.value = fun;
         this.render();
       },
 
-      /* ---------- AVATAR CREATOR VIEW ---------- */
+      /* ---------- PRESET AVATAR SELECTOR VIEW ---------- */
       viewAvatar() {
-        const cfg = State.studentProfile.avatarCfg;
+        const selectedPreset = AvatarEngine.getPresetById(State.studentProfile.avatarId);
         return `
-          <div class="max-w-4xl mx-auto pixel-box bg-[#1d1a3b] p-6 sm:p-8 space-y-6">
+          <div class="max-w-5xl mx-auto pixel-box bg-[#1d1a3b] p-5 sm:p-8 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#322d63] pb-4">
               <div>
-                <h1 class="font-pixel text-lg sm:text-2xl text-pink-400">👾 32-BIT AVATAR CREATOR</h1>
-                <p class="text-xs sm:text-sm text-slate-300 mt-1">Craft your pixel hero before entering the BonQuiz arena!</p>
+                <h1 class="font-pixel text-lg sm:text-2xl text-pink-400">👾 CHOOSE YOUR 32-BIT AVATAR</h1>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Scroll through ${AvatarEngine.presets.length} preset pixel heroes and pick your favorite before playing!</p>
               </div>
               <div class="flex gap-2">
-                <button onclick="App.randomizeAvatar()" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-3 py-2 font-silk text-xs">🎲 Randomize</button>
+                <button onclick="App.randomizeAvatar()" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-3 py-2 font-silk text-xs">🎲 Surprise Me</button>
                 <button onclick="App.navigate('home')" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">✅ Save & Play</button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-              <!-- Live Canvas Preview -->
-              <div class="md:col-span-5 flex flex-col items-center pixel-box-sm bg-[#121026] p-6 space-y-4">
-                <canvas id="avatar-editor-canvas" width="224" height="224" class="pixelated bg-[#231e4a] pixel-box-sm"></canvas>
-                <div class="w-full space-y-1">
-                  <label class="block font-silk text-[11px] text-sky-300">HERO NAME</label>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- Selected Avatar Preview -->
+              <div class="lg:col-span-4 flex flex-col items-center pixel-box-sm bg-[#121026] p-6 space-y-4">
+                <div class="font-silk text-xs text-yellow-300">SELECTED HERO</div>
+                <div class="w-48 h-48 pixel-box-sm flex items-center justify-center" style="background:${selectedPreset.bg}">
+                  <canvas id="avatar-editor-canvas" width="176" height="176" class="pixelated animate-pixel-bounce"></canvas>
+                </div>
+                <div class="text-center">
+                  <div class="font-pixel text-sm text-yellow-400">${escapeHtml(selectedPreset.name)}</div>
+                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-[#26224d] font-silk text-[10px] text-sky-300">${escapeHtml(selectedPreset.tag)}</span>
+                </div>
+                <div class="w-full space-y-1 pt-2 border-t-2 border-[#26224d]">
+                  <label class="block font-silk text-[11px] text-sky-300">PLAYER NAME</label>
                   <input type="text" value="${escapeHtml(State.studentProfile.name)}" oninput="App.updateStudentName(this.value)"
                     class="pixel-input w-full px-3 py-2 text-sm text-center font-bold" />
                 </div>
               </div>
 
-              <!-- Customization Controls -->
-              <div class="md:col-span-7 space-y-4">
-                <!-- Skin Tone -->
-                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
-                  <div class="font-silk text-xs text-yellow-300">SKIN / PIXEL TONE</div>
-                  <div class="flex flex-wrap gap-2">
-                    ${AvatarEngine.skins.map((col, idx) => `
-                      <button onclick="App.setAvatarProp('skin', ${idx})"
-                        style="background:${col}"
-                        class="w-8 h-8 rounded border-2 ${cfg.skin === idx ? 'border-yellow-300 scale-110 ring-2 ring-white' : 'border-[#090814]'}"></button>
-                    `).join('')}
-                  </div>
+              <!-- Scrollable Preset Avatar Gallery (28 Presets) -->
+              <div class="lg:col-span-8 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-silk text-xs text-sky-300">📜 SCROLL TO BROWSE ALL ${AvatarEngine.presets.length} AVATARS</span>
+                  <span class="font-silk text-[10px] text-slate-400">Click any hero to select</span>
                 </div>
-
-                <!-- Hair / Hat Style -->
-                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
-                  <div class="font-silk text-xs text-yellow-300">HAIR & HAT STYLE</div>
-                  <div class="flex flex-wrap gap-2">
-                    ${AvatarEngine.hats.map((label, idx) => `
-                      <button onclick="App.setAvatarProp('hat', ${idx})"
-                        class="pixel-btn px-2.5 py-1.5 font-silk text-[11px] ${cfg.hat === idx ? 'bg-pink-600 text-white' : 'bg-[#171433] text-slate-300'}">${label}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <!-- Hair / Hat Color -->
-                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
-                  <div class="font-silk text-xs text-yellow-300">HAIR / HAT COLOR</div>
-                  <div class="flex flex-wrap gap-2">
-                    ${AvatarEngine.hairColors.map((col, idx) => `
-                      <button onclick="App.setAvatarProp('hairColor', ${idx})"
-                        style="background:${col}"
-                        class="w-8 h-8 rounded border-2 ${cfg.hairColor === idx ? 'border-yellow-300 scale-110 ring-2 ring-white' : 'border-[#090814]'}"></button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <!-- Expression -->
-                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
-                  <div class="font-silk text-xs text-yellow-300">EXPRESSION</div>
-                  <div class="flex flex-wrap gap-2">
-                    ${AvatarEngine.expressions.map((label, idx) => `
-                      <button onclick="App.setAvatarProp('expression', ${idx})"
-                        class="pixel-btn px-2.5 py-1.5 font-silk text-[11px] ${cfg.expression === idx ? 'bg-blue-600 text-white' : 'bg-[#171433] text-slate-300'}">${label}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <!-- Shirt Color & Accessories -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
-                    <div class="font-silk text-xs text-yellow-300">SHIRT COLOR</div>
-                    <div class="flex flex-wrap gap-2">
-                      ${AvatarEngine.shirtColors.map((col, idx) => `
-                        <button onclick="App.setAvatarProp('shirtColor', ${idx})"
-                          style="background:${col}"
-                          class="w-7 h-7 rounded border-2 ${cfg.shirtColor === idx ? 'border-yellow-300 scale-110 ring-2 ring-white' : 'border-[#090814]'}"></button>
-                      `).join('')}
-                    </div>
-                  </div>
-                  <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
-                    <div class="font-silk text-xs text-yellow-300">ACCESSORY</div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${AvatarEngine.accessories.map((label, idx) => `
-                        <button onclick="App.setAvatarProp('accessory', ${idx})"
-                          class="pixel-btn px-2 py-1 font-silk text-[10px] ${cfg.accessory === idx ? 'bg-emerald-500 text-[#090814] font-bold' : 'bg-[#171433] text-slate-300'}">${label}</button>
-                      `).join('')}
-                    </div>
-                  </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[460px] overflow-y-auto pr-2 py-1">
+                  ${AvatarEngine.presets.map((preset) => {
+                    const isSelected = preset.id === selectedPreset.id;
+                    const imgUrl = AvatarEngine.getPresetDataURL(preset);
+                    return `
+                      <button onclick="App.selectPresetAvatar('${escapeHtml(preset.id)}')"
+                        class="pixel-box-sm p-3 flex flex-col items-center text-center gap-2 transition-transform hover:-translate-y-1 cursor-pointer ${isSelected ? 'bg-[#312b63] ring-4 ring-yellow-300' : 'bg-[#26224d] hover:bg-[#2d2859]'}">
+                        <div class="w-16 h-16 rounded border-2 border-[#090814] flex items-center justify-center" style="background:${preset.bg}">
+                          <img src="${imgUrl}" alt="${escapeHtml(preset.name)}" class="w-14 h-14 pixelated" />
+                        </div>
+                        <div class="font-bold text-xs text-white leading-tight truncate w-full">${escapeHtml(preset.name)}</div>
+                        <span class="font-silk text-[9px] px-1.5 py-0.5 rounded ${isSelected ? 'bg-yellow-400 text-[#090814] font-bold' : 'bg-[#171433] text-sky-300'}">
+                          ${isSelected ? '★ SELECTED' : escapeHtml(preset.tag)}
+                        </span>
+                      </button>
+                    `;
+                  }).join('')}
                 </div>
               </div>
             </div>
@@ -2342,19 +2389,24 @@ Return ONLY a valid JSON array of objects with this exact schema:
         `;
       },
 
-      setAvatarProp(prop, value) {
+      selectPresetAvatar(presetId) {
+        const preset = AvatarEngine.getPresetById(presetId);
         SoundFX.play('click');
-        State.studentProfile.avatarCfg[prop] = value;
-        State.studentProfile.avatarUrl = AvatarEngine.toDataURL(State.studentProfile.avatarCfg);
+        State.studentProfile.avatarId = preset.id;
+        State.studentProfile.avatarCfg = { ...preset.cfg };
+        State.studentProfile.avatarUrl = AvatarEngine.getPresetDataURL(preset);
         State.saveStudent();
         this.render();
       },
 
       randomizeAvatar() {
+        const preset = AvatarEngine.randomPreset();
         SoundFX.play('join');
-        State.studentProfile.avatarCfg = AvatarEngine.randomConfig();
-        State.studentProfile.avatarUrl = AvatarEngine.toDataURL(State.studentProfile.avatarCfg);
+        State.studentProfile.avatarId = preset.id;
+        State.studentProfile.avatarCfg = { ...preset.cfg };
+        State.studentProfile.avatarUrl = AvatarEngine.getPresetDataURL(preset);
         State.saveStudent();
+        showToast(`Picked ${preset.name}!`, 'info');
         this.render();
       },
 
