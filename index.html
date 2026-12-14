@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BonQuiz — 32-Bit Classroom Arcade</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Press Start 2P, Silkscreen, Fredoka, Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #121026;
+      --bg-panel: #1d1a3b;
+      --bg-card: #26224d;
+      --accent-blue: #3b82f6;
+      --accent-yellow: #facc15;
+      --accent-green: #22c55e;
+      --accent-pink: #ec4899;
+      --accent-coral: #f43f5e;
+      --border-pixel: #090814;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(59, 130, 246, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(236, 72, 153, 0.14) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    .font-pixel { font-family: 'Press Start 2P', monospace; }
+    .font-silk { font-family: 'Silkscreen', monospace; }
+    .font-display { font-family: 'Fredoka', sans-serif; }
+
+    /* 32-Bit Pixel Borders & Chunky Bevelled Buttons */
+    .pixel-box {
+      border: 4px solid #090814;
+      box-shadow:
+        inset -4px -4px 0px rgba(0, 0, 0, 0.35),
+        inset 4px 4px 0px rgba(255, 255, 255, 0.12),
+        0 6px 0px #090814;
+      border-radius: 8px;
+    }
+
+    .pixel-box-sm {
+      border: 3px solid #090814;
+      box-shadow:
+        inset -3px -3px 0px rgba(0, 0, 0, 0.3),
+        inset 3px 3px 0px rgba(255, 255, 255, 0.12),
+        0 4px 0px #090814;
+      border-radius: 6px;
+    }
+
+    .pixel-btn {
+      border: 3px solid #090814;
+      box-shadow:
+        inset -3px -3px 0px rgba(0, 0, 0, 0.32),
+        inset 3px 3px 0px rgba(255, 255, 255, 0.28),
+        0 4px 0px #090814;
+      border-radius: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow:
+        inset -3px -3px 0px rgba(0, 0, 0, 0.32),
+        inset 3px 3px 0px rgba(255, 255, 255, 0.35),
+        0 5px 0px #090814;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset -2px -2px 0px rgba(0, 0, 0, 0.32),
+        inset 2px 2px 0px rgba(255, 255, 255, 0.15),
+        0 1px 0px #090814;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .pixel-input {
+      background-color: #131029;
+      border: 3px solid #090814;
+      box-shadow: inset 3px 3px 0px rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+      color: #fff;
+      transition: border-color 0.15s ease;
+    }
+
+    .pixel-input:focus {
+      outline: none;
+      border-color: #facc15;
+    }
+
+    canvas.pixelated, img.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    @keyframes pixelBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-pixel-bounce {
+      animation: pixelBounce 0.9s steps(2, end) infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.25); }
+    }
+    .star-dot {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      background: #fff;
+      pointer-events: none;
+      z-index: 0;
+      animation: twinkle var(--dur, 3s) infinite ease-in-out;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #121026; }
+    ::-webkit-scrollbar-thumb { background: #3b3570; border: 2px solid #090814; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #524a99; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Scrolling Top Leaderboard Marquee Banner */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Animated 32-Bit Cutscenes */
+    @keyframes pixelRaceAcross {
+      0% { transform: translateX(-120px) translateY(0px); }
+      25% { transform: translateX(25vw) translateY(-10px); }
+      50% { transform: translateX(50vw) translateY(0px); }
+      75% { transform: translateX(75vw) translateY(-10px); }
+      100% { transform: translateX(115vw) translateY(0px); }
+    }
+    .animate-pixel-race {
+      animation: pixelRaceAcross 3.2s linear infinite;
+    }
+
+    @keyframes sirenFlash {
+      0%, 100% { box-shadow: inset 0 0 60px rgba(244, 63, 94, 0.55); border-color: #f43f5e; }
+      50% { box-shadow: inset 0 0 60px rgba(250, 204, 21, 0.55); border-color: #facc15; }
+    }
+    .animate-siren {
+      animation: sirenFlash 0.45s steps(2, end) infinite;
+    }
+
+    @keyframes popBurst {
+      0% { transform: scale(0.4); opacity: 0; }
+      60% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-burst {
+      animation: popBurst 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes podiumRise {
+      0% { transform: translateY(48px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-podium-1 { animation: podiumRise 0.7s ease-out 0.35s both; }
+    .animate-podium-2 { animation: podiumRise 0.7s ease-out 0.15s both; }
+    .animate-podium-3 { animation: podiumRise 0.7s ease-out 0.05s both; }
+  </style>
+</head>
+<body class="relative">
+  <!-- Subtle Animated Pixel Starfield -->
+  <div id="starfield" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- Persistent Scrolling Top Leaderboard Marquee Banner -->
+  <div id="top-marquee-banner" class="hidden sticky top-0 z-50 bg-[#0c091d] border-b-4 border-yellow-400 overflow-hidden py-1.5 shadow-lg">
+    <div id="marquee-track" class="marquee-track font-silk text-xs sm:text-sm text-yellow-300 tracking-wider"></div>
+  </div>
+
+  <!-- Animated 32-Bit Cutscene Overlay -->
+  <div id="cutscene-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#090814]/95 p-4 overflow-hidden"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom 32-Bit Modal Overlay -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="pixel-box bg-[#1d1a3b] max-w-lg w-full p-5 sm:p-6 relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 mb-4 border-b-2 border-[#322d63] pb-3">
+        <h3 id="modal-title" class="font-silk text-lg sm:text-xl text-yellow-400">MODAL</h3>
+        <button id="modal-close-btn" onclick="closeModal()" class="pixel-btn bg-rose-600 text-white px-2.5 py-1 font-pixel text-xs">X</button>
+      </div>
+      <div id="modal-body" class="text-slate-200 text-sm sm:text-base space-y-3"></div>
+      <div id="modal-footer" class="mt-5 flex justify-end gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Top Modular Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#171433]/95 backdrop-blur-md border-b-4 border-[#090814] shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="App.navigate('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-10 h-10 pixel-box-sm bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center text-[#090814] font-pixel text-sm group-hover:scale-105 transition-transform">
+          BQ
+        </div>
+        <div class="text-left">
+          <div class="font-pixel text-xs sm:text-sm text-yellow-400 tracking-wide leading-tight">BONQUIZ</div>
+          <div class="font-silk text-[10px] text-sky-300 tracking-widest">32-BIT QUIZ ARCADE</div>
+        </div>
+      </button>
+
+      <!-- Main Nav Links -->
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button data-nav="home" onclick="App.navigate('home')" class="nav-btn pixel-btn bg-blue-600 text-white px-2.5 py-1.5 font-silk text-xs">
+          <span>🎮</span> <span class="hidden sm:inline">Play</span>
+        </button>
+        <button data-nav="avatar" onclick="App.navigate('avatar')" class="nav-btn pixel-btn bg-pink-600 text-white px-2.5 py-1.5 font-silk text-xs">
+          <span>👾</span> <span class="hidden sm:inline">Avatar</span>
+        </button>
+        <button data-nav="studio" onclick="App.requestTeacherAccess('studio')" class="nav-btn pixel-btn bg-emerald-600 text-white px-2.5 py-1.5 font-silk text-xs">
+          <span>🏫</span> <span class="hidden sm:inline">Teacher Mode</span>
+        </button>
+        <button data-nav="github" onclick="App.requestTeacherAccess('github')" class="nav-btn pixel-btn bg-purple-600 text-white px-2.5 py-1.5 font-silk text-xs">
+          <span>🐙</span> <span class="hidden sm:inline">GitHub Vault</span>
+        </button>
+        <button onclick="App.openExpansionHub()" class="pixel-btn bg-amber-500 text-[#090814] px-2.5 py-1.5 font-silk text-xs font-bold">
+          <span>🚀</span> <span class="hidden md:inline">Game Modes</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Sound Toggle & Teacher Badge -->
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle-btn" onclick="SoundFX.toggle()" title="Toggle Retro SFX" class="pixel-btn bg-[#2b2659] text-yellow-300 px-2.5 py-1.5 font-silk text-xs">
+          🔊 SFX
+        </button>
+        <button id="auth-status-btn" onclick="App.openAuthModal()" class="pixel-btn bg-[#2b2659] text-sky-200 px-2.5 py-1.5 font-silk text-xs max-w-[170px] truncate">
+          🔒 Teacher Login
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Application Container -->
+  <main id="app-root" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-6 min-h-[calc(100vh-80px)]"></main>
+
+  <script>
+    /* =========================================================================
+       1. RETRO WEB AUDIO API SOUND ENGINE
+       ========================================================================= */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      toggle() {
+        this.enabled = !this.enabled;
+        const btn = document.getElementById('sound-toggle-btn');
+        if (btn) btn.textContent = this.enabled ? '🔊 SFX' : '🔇 MUTE';
+        if (this.enabled) this.play('click');
+      },
+      tone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      play(effect) {
+        if (!this.enabled) return;
+        switch (effect) {
+          case 'click':
+            this.tone(520, 0.06, 'square', 0.06);
+            this.tone(780, 0.05, 'square', 0.05, 0.03);
+            break;
+          case 'correct':
+            this.tone(523.25, 0.1, 'square', 0.08, 0);
+            this.tone(659.25, 0.1, 'square', 0.08, 0.09);
+            this.tone(783.99, 0.16, 'square', 0.09, 0.18);
+            this.tone(1046.5, 0.22, 'square', 0.09, 0.28);
+            break;
+          case 'wrong':
+            this.tone(220, 0.14, 'sawtooth', 0.09, 0);
+            this.tone(165, 0.25, 'sawtooth', 0.09, 0.14);
+            break;
+          case 'tick':
+            this.tone(880, 0.04, 'triangle', 0.05);
+            break;
+          case 'join':
+            this.tone(440, 0.08, 'square', 0.06, 0);
+            this.tone(660, 0.12, 'square', 0.06, 0.08);
+            break;
+          case 'cutscene':
+            [392, 523.25, 659.25, 783.99].forEach((f, i) => {
+              this.tone(f, 0.11, 'square', 0.07, i * 0.08);
+            });
+            break;
+          case 'boss':
+            [185, 220, 185, 246.94, 185, 277.18].forEach((f, i) => {
+              this.tone(f, 0.12, 'sawtooth', 0.08, i * 0.1);
+            });
+            break;
+          case 'drumroll':
+            for (let i = 0; i < 12; i++) {
+              this.tone(180 + i * 28, 0.05, 'triangle', 0.07, i * 0.08);
+            }
+            break;
+          case 'fanfare':
+            [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+              this.tone(f, i === 6 ? 0.55 : 0.12, 'square', 0.08, i * 0.11);
+            });
+            break;
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. UTILITIES: ESCAPE HTML, TOASTS, MODALS, STARFIELD, MEDIA EMBED
+       ========================================================================= */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        info: 'bg-blue-600 text-white',
+        success: 'bg-emerald-500 text-[#090814] font-bold',
+        warn: 'bg-amber-400 text-[#090814] font-bold',
+        error: 'bg-rose-600 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pixel-box-sm px-4 py-2.5 font-silk text-xs pointer-events-auto animate-pop-burst ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    function openModal(title, bodyHtml, footerHtml = '') {
+      const overlay = document.getElementById('modal-overlay');
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      const footerEl = document.getElementById('modal-footer');
+      if (!overlay) return;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = bodyHtml;
+      footerEl.innerHTML = footerHtml;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function buildStarfield() {
+      const container = document.getElementById('starfield');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < 42; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'star-dot';
+        dot.style.left = Math.random() * 100 + 'vw';
+        dot.style.top = Math.random() * 100 + 'vh';
+        dot.style.setProperty('--dur', (2 + Math.random() * 4).toFixed(2) + 's');
+        dot.style.opacity = (0.2 + Math.random() * 0.6).toFixed(2);
+        container.appendChild(dot);
+      }
+    }
+
+    function getYouTubeEmbedUrl(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+    }
+
+    function renderQuestionMedia(q) {
+      if (!q || !q.mediaType || q.mediaType === 'none' || !q.mediaUrl) return '';
+      const safeUrl = escapeHtml(q.mediaUrl.trim());
+      if (q.mediaType === 'image') {
+        return `
+          <div class="my-3 flex justify-center">
+            <img src="${safeUrl}" alt="Question media"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x240/1d1a3b/facc15?text=Image+Unavailable';"
+              class="max-h-56 rounded-lg pixel-box-sm object-contain bg-[#121026]" />
+          </div>`;
+      }
+      if (q.mediaType === 'audio') {
+        return `
+          <div class="my-3 pixel-box-sm bg-[#121026] p-3 flex flex-col items-center gap-2">
+            <div class="font-silk text-xs text-sky-300">🎵 AUDIO CLUE</div>
+            <audio controls src="${safeUrl}" class="w-full max-w-md"></audio>
+          </div>`;
+      }
+      if (q.mediaType === 'video') {
+        const yt = getYouTubeEmbedUrl(q.mediaUrl.trim());
+        if (yt) {
+          return `
+            <div class="my-3 flex justify-center">
+              <iframe src="${escapeHtml(yt)}" class="w-full max-w-lg aspect-video pixel-box-sm bg-black"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+            </div>`;
+        }
+        return `
+          <div class="my-3 flex justify-center">
+            <video controls src="${safeUrl}" class="max-h-56 w-full max-w-lg pixel-box-sm bg-black"></video>
+          </div>`;
+      }
+      return '';
+    }
+
+    /* =========================================================================
+       3. FUN PREGENERATED STUDENT NAME GENERATOR
+       ========================================================================= */
+    const NameGen = {
+      adjectives: [
+        'Pixel', 'Turbo', 'Cosmic', 'Neon', 'Hyper', 'Astro', 'Mega', 'Retro',
+        'Glitch', 'Spark', 'Quantum', 'Bouncy', 'Crystal', 'Solar', 'Lunar', 'Super'
+      ],
+      nouns: [
+        'Fox', 'Dragon', 'Penguin', 'Wizard', 'Panda', 'Knight', 'Bot', 'Otter',
+        'Falcon', 'Cat', 'Slime', 'Ninja', 'Koala', 'Raccoon', 'Tiger', 'Phoenix'
+      ],
+      generate() {
+        const a = this.adjectives[Math.floor(Math.random() * this.adjectives.length)];
+        const n = this.nouns[Math.floor(Math.random() * this.nouns.length)];
+        const num = Math.floor(10 + Math.random() * 89);
+        return `${a}${n}${num}`;
+      }
+    };
+
+    /* =========================================================================
+       4. 32-BIT PIXEL AVATAR ENGINE (16x16 Sprite Canvas)
+       ========================================================================= */
+    const AvatarEngine = {
+      skins: ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#6ee7b7', '#93c5fd', '#f9a8d4'],
+      hairColors: ['#1e1b4b', '#7c2d12', '#facc15', '#ef4444', '#ec4899', '#22c55e', '#38bdf8', '#f8fafc'],
+      shirtColors: ['#3b82f6', '#ef4444', '#22c55e', '#a855f7', '#f59e0b', '#ec4899', '#14b8a6', '#334155'],
+      hats: ['Short Hair', 'Spiky', 'Cap', 'Crown', 'Wizard', 'Headphones', 'Beanie', 'Halo'],
+      expressions: ['Happy', 'Cool Shades', 'Surprised', 'Wink', 'Cat Smile'],
+      accessories: ['None', 'Bowtie', 'Star Badge', 'Scarf', 'Cape'],
+
+      defaultConfig() {
+        return {
+          skin: 1,
+          hat: 1,
+          hairColor: 3,
+          expression: 0,
+          shirtColor: 0,
+          accessory: 2
+        };
+      },
+
+      randomConfig() {
+        return {
+          skin: Math.floor(Math.random() * this.skins.length),
+          hat: Math.floor(Math.random() * this.hats.length),
+          hairColor: Math.floor(Math.random() * this.hairColors.length),
+          expression: Math.floor(Math.random() * this.expressions.length),
+          shirtColor: Math.floor(Math.random() * this.shirtColors.length),
+          accessory: Math.floor(Math.random() * this.accessories.length)
+        };
+      },
+
+      draw(canvas, cfg) {
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const p = size / 16;
+        ctx.clearRect(0, 0, size, size);
+
+        const px = (x, y, w, h, color) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.floor(x * p), Math.floor(y * p), Math.ceil(w * p), Math.ceil(h * p));
+        };
+
+        const skin = this.skins[cfg.skin % this.skins.length];
+        const hair = this.hairColors[cfg.hairColor % this.hairColors.length];
+        const shirt = this.shirtColors[cfg.shirtColor % this.shirtColors.length];
+        const outline = '#090814';
+
+        // Cape behind body
+        if (cfg.accessory === 4) {
+          px(2, 10, 12, 6, '#e11d48');
+          px(3, 11, 10, 5, '#be123c');
+        }
+
+        // Head outline & fill
+        px(3, 3, 10, 8, outline);
+        px(4, 4, 8, 6, skin);
+        // Ears
+        px(3, 6, 1, 2, skin);
+        px(12, 6, 1, 2, skin);
+
+        // Torso / Shirt
+        px(3, 11, 10, 5, outline);
+        px(4, 11, 8, 4, shirt);
+        // Arms
+        px(2, 12, 2, 3, shirt);
+        px(12, 12, 2, 3, shirt);
+
+        // Hair / Hat Styles
+        switch (cfg.hat) {
+          case 0: // Short Hair
+            px(4, 3, 8, 2, hair);
+            px(3, 4, 1, 2, hair);
+            px(12, 4, 1, 2, hair);
+            break;
+          case 1: // Spiky
+            px(4, 3, 8, 2, hair);
+            px(4, 1, 2, 2, hair);
+            px(7, 1, 2, 2, hair);
+            px(10, 2, 2, 1, hair);
+            break;
+          case 2: // Cap
+            px(3, 2, 10, 3, hair);
+            px(3, 4, 12, 1, '#facc15');
+            break;
+          case 3: // Crown
+            px(4, 3, 8, 1, hair);
+            px(4, 1, 2, 2, '#facc15');
+            px(7, 0, 2, 3, '#facc15');
+            px(10, 1, 2, 2, '#facc15');
+            px(7, 2, 2, 1, '#ef4444');
+            break;
+          case 4: // Wizard
+            px(2, 3, 12, 2, hair);
+            px(4, 1, 8, 2, hair);
+            px(6, 0, 4, 1, hair);
+            px(7, 2, 2, 1, '#facc15');
+            break;
+          case 5: // Headphones
+            px(4, 2, 8, 1, hair);
+            px(3, 3, 10, 1, hair);
+            px(2, 5, 2, 4, '#38bdf8');
+            px(12, 5, 2, 4, '#38bdf8');
+            break;
+          case 6: // Beanie
+            px(4, 1, 8, 3, hair);
+            px(3, 3, 10, 2, '#f8fafc');
+            px(7, 0, 2, 1, '#facc15');
+            break;
+          case 7: // Halo
+            px(4, 3, 8, 2, hair);
+            px(5, 0, 6, 1, '#fde047');
+            break;
+        }
+
+        // Expressions
+        switch (cfg.expression) {
+          case 0: // Happy
+            px(5, 6, 2, 2, outline);
+            px(9, 6, 2, 2, outline);
+            px(5, 6, 1, 1, '#ffffff');
+            px(9, 6, 1, 1, '#ffffff');
+            px(6, 9, 4, 1, outline);
+            break;
+          case 1: // Cool Shades
+            px(4, 6, 8, 2, '#090814');
+            px(5, 6, 2, 1, '#38bdf8');
+            px(9, 6, 2, 1, '#38bdf8');
+            px(7, 9, 3, 1, outline);
+            break;
+          case 2: // Surprised
+            px(5, 6, 2, 2, outline);
+            px(9, 6, 2, 2, outline);
+            px(7, 8, 2, 2, '#ef4444');
+            break;
+          case 3: // Wink
+            px(5, 6, 2, 2, outline);
+            px(9, 7, 2, 1, outline);
+            px(6, 9, 4, 1, outline);
+            break;
+          case 4: // Cat Smile
+            px(5, 6, 2, 2, outline);
+            px(9, 6, 2, 2, outline);
+            px(6, 8, 1, 1, outline);
+            px(9, 8, 1, 1, outline);
+            px(7, 9, 2, 1, '#ec4899');
+            break;
+        }
+
+        // Accessories
+        if (cfg.accessory === 1) { // Bowtie
+          px(6, 11, 4, 2, '#f43f5e');
+          px(7, 11, 2, 2, '#facc15');
+        } else if (cfg.accessory === 2) { // Star Badge
+          px(9, 12, 2, 2, '#facc15');
+        } else if (cfg.accessory === 3) { // Scarf
+          px(4, 10, 8, 2, '#f97316');
+          px(9, 12, 2, 3, '#f97316');
+        }
+      },
+
+      toDataURL(cfg) {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        this.draw(c, cfg);
+        return c.toDataURL();
+      }
+    };
+
+    /* =========================================================================
+       5. SAMPLE QUESTION SETS (DEFAULT 10s TIMER)
+       ========================================================================= */
+    const SAMPLE_SETS = [
+      {
+        id: 'sample-space-quest',
+        title: '🚀 Cosmic Space & Science Quest',
+        subject: 'Science',
+        grade: 'Grades 5-8',
+        defaultTimer: 10,
+        description: 'A 32-bit journey through our solar system with fast 10-second rounds!',
+        updatedAt: Date.now(),
+        questions: [
+          {
+            id: 'q1',
+            text: 'Which planet in our solar system is known as the Red Planet?',
+            options: ['Venus', 'Mars', 'Jupiter', 'Saturn'],
+            correctIndex: 1,
+            timeLimit: 10,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: 'Mars gets its reddish color from iron oxide (rust) on its surface.'
+          },
+          {
+            id: 'q2',
+            text: 'What force keeps the planets orbiting around the Sun?',
+            options: ['Magnetism', 'Friction', 'Gravity', 'Static Electricity'],
+            correctIndex: 2,
+            timeLimit: 10,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: 'Gravity is the attractive force between masses that keeps planets in orbit.'
+          },
+          {
+            id: 'q3',
+            text: 'Which planet has the most prominent ring system made of ice and rock?',
+            options: ['Mercury', 'Earth', 'Neptune', 'Saturn'],
+            correctIndex: 3,
+            timeLimit: 10,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: 'Saturn is famous for its bright, extensive ring system.'
+          },
+          {
+            id: 'q4',
+            text: 'Which star is at the center of our solar system?',
+            options: ['Polaris', 'Sirius', 'The Sun', 'Betelgeuse'],
+            correctIndex: 2,
+            timeLimit: 10,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: 'The Sun is a G-type main-sequence star at the center of our solar system.'
+          }
+        ]
+      },
+      {
+        id: 'sample-math-arcade',
+        title: '🧮 BonQuiz Math Boss Battle',
+        subject: 'Mathematics',
+        grade: 'Grades 4-7',
+        defaultTimer: 10,
+        description: 'Fast-paced 10-second mental math challenges for classroom warm-ups.',
+        updatedAt: Date.now() - 10000,
+        questions: [
+          {
+            id: 'm1',
+            text: 'What is 12 × 8?',
+            options: ['84', '92', '96', '104'],
+            correctIndex: 2,
+            timeLimit: 10,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: '12 × 8 = (10 × 8) + (2 × 8) = 80 + 16 = 96.'
+          },
+          {
+            id: 'm2',
+            text: 'If a pixel square has a side length of 7 units, what is its area?',
+            options: ['14', '28', '49', '56'],
+            correctIndex: 2,
+            timeLimit: 10,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: 'Area of a square = side × side = 7 × 7 = 49.'
+          },
+          {
+            id: 'm3',
+            text: 'What is 144 ÷ 12?',
+            options: ['10', '11', '12', '14'],
+            correctIndex: 2,
+            timeLimit: 10,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: '12 × 12 = 144, so 144 ÷ 12 = 12.'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       6. CENTRAL APPLICATION STATE (WITH LOCALSTORAGE PERSISTENCE)
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      SETS: 'bonquiz_sets_v1',
+      STUDENT: 'bonquiz_student_v1',
+      GITHUB: 'bonquiz_github_v1',
+      GEMINI_KEY: 'bonquiz_gemini_key_v1'
+    };
+
+    function loadSavedSets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not load saved sets:', e);
+      }
+      return JSON.parse(JSON.stringify(SAMPLE_SETS));
+    }
+
+    function loadSavedStudent() {
+      const defCfg = AvatarEngine.defaultConfig();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STUDENT);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const cfg = parsed.avatarCfg || defCfg;
+          return {
+            uid: parsed.uid || ('stu-' + Math.random().toString(36).slice(2, 9)),
+            name: parsed.name || NameGen.generate(),
+            schoolEmail: parsed.schoolEmail || '',
+            nameMode: parsed.nameMode || 'custom',
+            avatarCfg: cfg,
+            avatarUrl: AvatarEngine.toDataURL(cfg)
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load student profile:', e);
+      }
+      return {
+        uid: 'stu-' + Math.random().toString(36).slice(2, 9),
+        name: NameGen.generate(),
+        schoolEmail: '',
+        nameMode: 'custom',
+        avatarCfg: defCfg,
+        avatarUrl: AvatarEngine.toDataURL(defCfg)
+      };
+    }
+
+    function loadGitHubConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.GITHUB);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { owner: '', repo: '', branch: 'main', folder: 'bonquiz-sets', token: '' };
+    }
+
+    const State = {
+      view: 'home', // home | avatar | studio | github | host-lobby | host-game | student-lobby | student-game | solo-play
+      teacherUnlocked: false,
+      teacherProfile: null,
+      selectedGameMode: 'classic',
+      studentProfile: loadSavedStudent(),
+      questionSets: loadSavedSets(),
+      activeSetId: null,
+      editingQuestionIdx: 0,
+      github: loadGitHubConfig(),
+      githubFiles: [],
+      geminiApiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '',
+      liveGame: {
+        code: null,
+        isHost: false,
+        isSolo: false,
+        channel: null,
+        data: null,
+        players: [],
+        bots: [],
+        localTimer: null,
+        timeLeft: 10,
+        hasAnswered: false,
+        selectedOption: null,
+        lastResult: null,
+        soloScore: 0,
+        soloStreak: 0,
+        soloBestStreak: 0,
+        soloCorrectCount: 0
+      },
+
+      saveSets() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETS, JSON.stringify(this.questionSets));
+        } catch (e) {
+          console.warn('Save sets error:', e);
+        }
+      },
+
+      saveStudent() {
+        try {
+          const { avatarUrl, ...rest } = this.studentProfile;
+          localStorage.setItem(STORAGE_KEYS.STUDENT, JSON.stringify(rest));
+        } catch (e) {}
+      },
+
+      saveGitHub() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.GITHUB, JSON.stringify(this.github));
+        } catch (e) {}
+      }
+    };
+    State.activeSetId = State.questionSets[0]?.id || null;
+
+    /* =========================================================================
+       7. PIXEL FIREWORKS + CONFETTI ENGINE
+       ========================================================================= */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#facc15', '#ec4899', '#22c55e', '#3b82f6', '#f43f5e', '#38bdf8'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        size: 6 + Math.random() * 8,
+        vy: 3 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      const sparks = [];
+      const spawnFirework = () => {
+        const cx = 80 + Math.random() * Math.max(100, canvas.width - 160);
+        const cy = 80 + Math.random() * (canvas.height * 0.45);
+        const col = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 24; i++) {
+          const angle = (Math.PI * 2 * i) / 24;
+          const speed = 2 + Math.random() * 4;
+          sparks.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 45, color: col });
+        }
+      };
+      spawnFirework();
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (frames === 35 || frames === 75 || frames === 115) spawnFirework();
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.06;
+          s.life--;
+          ctx.fillStyle = s.color;
+          ctx.fillRect(s.x, s.y, 6, 6);
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+        frames++;
+        if (frames < 210) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add('hidden');
+        }
+      }
+      step();
+    }
+
+    /* =========================================================================
+       8. ANIMATED 32-BIT CUTSCENE ENGINE
+       ========================================================================= */
+    const CutsceneEngine = {
+      timer: null,
+      onCompleteCb: null,
+
+      skip() {
+        if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+        const overlay = document.getElementById('cutscene-overlay');
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          overlay.innerHTML = '';
+        }
+        if (this.onCompleteCb) {
+          const cb = this.onCompleteCb;
+          this.onCompleteCb = null;
+          cb();
+        }
+      },
+
+      play(type, meta = {}, onComplete = () => {}) {
+        if (this.timer) clearTimeout(this.timer);
+        this.onCompleteCb = onComplete;
+        const overlay = document.getElementById('cutscene-overlay');
+        if (!overlay) { onComplete(); return; }
+
+        const avatars = (meta.avatars && meta.avatars.length)
+          ? meta.avatars.slice(0, 4)
+          : [State.studentProfile.avatarUrl, AvatarEngine.toDataURL(AvatarEngine.randomConfig()), AvatarEngine.toDataURL(AvatarEngine.randomConfig())];
+
+        let html = '';
+        let duration = 2600;
+
+        if (type === 'intro') {
+          SoundFX.play('cutscene');
+          duration = 2800;
+          html = `
+            <div class="w-full max-w-3xl pixel-box bg-[#1d1a3b] p-8 text-center relative overflow-hidden animate-pop-burst">
+              <div class="font-silk text-xs sm:text-sm text-sky-300 tracking-widest mb-2">★ BONQUIZ ARCADE PRESENTS ★</div>
+              <h2 class="font-pixel text-xl sm:text-3xl text-yellow-400 leading-relaxed mb-4">READY... SET... BONQUIZ!</h2>
+              <div class="text-sm sm:text-base font-display text-white mb-6">${escapeHtml(meta.title || 'Classroom Quest')}</div>
+              <div class="relative h-24 overflow-hidden bg-[#121026] pixel-box-sm flex items-center mb-5">
+                <div class="flex items-center gap-6 animate-pixel-race">
+                  ${avatars.map((a) => `<img src="${a}" class="w-16 h-16 pixelated" />`).join('')}
+                </div>
+              </div>
+              <div class="font-pixel text-lg sm:text-2xl text-emerald-400 animate-bounce">3 • 2 • 1 • GO!</div>
+              <button onclick="CutsceneEngine.skip()" class="mt-5 pixel-btn bg-[#26224d] text-slate-300 px-3 py-1.5 font-silk text-xs">Skip ⏭️</button>
+            </div>`;
+        } else if (type === 'halfway') {
+          SoundFX.play('cutscene');
+          duration = 2300;
+          html = `
+            <div class="w-full max-w-2xl pixel-box bg-gradient-to-br from-[#1d1a3b] to-[#2d1a4d] p-8 text-center animate-pop-burst">
+              <div class="text-5xl mb-3 animate-bounce">⚡</div>
+              <h2 class="font-pixel text-xl sm:text-3xl text-yellow-400 mb-3">HALFWAY POINT!</h2>
+              ${meta.leaderName ? `
+                <div class="inline-flex items-center gap-3 pixel-box-sm bg-[#121026] px-5 py-3 mb-4">
+                  <img src="${meta.leaderAvatar || avatars[0]}" class="w-12 h-12 pixelated" />
+                  <div class="text-left">
+                    <div class="font-silk text-[11px] text-sky-300">CURRENT LEADER</div>
+                    <div class="font-pixel text-sm text-emerald-400">${escapeHtml(meta.leaderName)}</div>
+                  </div>
+                </div>` : ''}
+              <p class="text-sm text-slate-200 mb-4">Keep your streak alive — anyone can still claim the crown!</p>
+              <button onclick="CutsceneEngine.skip()" class="pixel-btn bg-[#26224d] text-slate-300 px-3 py-1.5 font-silk text-xs">Skip ⏭️</button>
+            </div>`;
+        } else if (type === 'streak') {
+          SoundFX.play('cutscene');
+          duration = 2100;
+          html = `
+            <div class="w-full max-w-2xl pixel-box bg-gradient-to-br from-[#3b1526] to-[#1d1a3b] p-8 text-center animate-pop-burst">
+              <div class="text-5xl mb-3 animate-bounce">🔥</div>
+              <h2 class="font-pixel text-xl sm:text-2xl text-amber-400 mb-3">${escapeHtml(meta.headline || 'STREAK ON FIRE!')}</h2>
+              <p class="font-display text-lg text-white mb-4">${escapeHtml(meta.subtext || 'Unstoppable pixel momentum!')}</p>
+              <button onclick="CutsceneEngine.skip()" class="pixel-btn bg-[#26224d] text-slate-300 px-3 py-1.5 font-silk text-xs">Skip ⏭️</button>
+            </div>`;
+        } else if (type === 'final-boss') {
+          SoundFX.play('boss');
+          duration = 2700;
+          html = `
+            <div class="w-full max-w-2xl pixel-box bg-[#1a0c1e] p-8 text-center animate-siren animate-pop-burst">
+              <div class="font-silk text-xs sm:text-sm text-rose-400 tracking-widest mb-2">🚨 WARNING! BOSS ROUND 🚨</div>
+              <div class="text-5xl mb-3">👾👑👾</div>
+              <h2 class="font-pixel text-xl sm:text-3xl text-yellow-400 leading-relaxed mb-2">FINAL QUESTION!</h2>
+              <div class="inline-block px-4 py-2 bg-rose-600 text-white font-pixel text-xs sm:text-base rounded border-2 border-[#090814] mb-4">
+                ★ DOUBLE POINTS (2X) ★
+              </div>
+              <p class="text-sm text-slate-200 mb-4">Everything is on the line — answer fast to win BonQuiz!</p>
+              <button onclick="CutsceneEngine.skip()" class="pixel-btn bg-[#26224d] text-slate-300 px-3 py-1.5 font-silk text-xs">Skip ⏭️</button>
+            </div>`;
+        } else if (type === 'drumroll') {
+          SoundFX.play('drumroll');
+          duration = 2200;
+          html = `
+            <div class="w-full max-w-xl pixel-box bg-[#1d1a3b] p-8 text-center animate-pop-burst">
+              <div class="text-5xl mb-4 animate-bounce">🥁🏆🥁</div>
+              <h2 class="font-pixel text-lg sm:text-2xl text-yellow-400 mb-3">CALCULATING CHAMPIONS...</h2>
+              <p class="font-silk text-xs text-sky-300 mb-4">Tallying scores, streaks & pixel crowns!</p>
+              <button onclick="CutsceneEngine.skip()" class="pixel-btn bg-[#26224d] text-slate-300 px-3 py-1.5 font-silk text-xs">Skip ⏭️</button>
+            </div>`;
+        }
+
+        overlay.innerHTML = html;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        this.timer = setTimeout(() => this.skip(), duration);
+      }
+    };
+
+    /* =========================================================================
+       9. PERSISTENT SCROLLING TOP LEADERBOARD MARQUEE BANNER
+       ========================================================================= */
+    function getSoloCombinedStandings() {
+      const me = {
+        uid: 'solo-me',
+        name: State.studentProfile.name + ' (You)',
+        avatarUrl: State.studentProfile.avatarUrl,
+        score: State.liveGame.soloScore,
+        streak: State.liveGame.soloStreak,
+        bestStreak: State.liveGame.soloBestStreak,
+        correctCount: State.liveGame.soloCorrectCount
+      };
+      const all = [me, ...(State.liveGame.bots || [])];
+      all.sort((a, b) => (b.score || 0) - (a.score || 0));
+      return all;
+    }
+
+    function updateTopMarquee() {
+      const banner = document.getElementById('top-marquee-banner');
+      const track = document.getElementById('marquee-track');
+      if (!banner || !track) return;
+
+      const activeViews = ['host-lobby', 'host-game', 'student-lobby', 'student-game', 'solo-play'];
+      if (!activeViews.includes(State.view)) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const players = State.liveGame.isSolo
+        ? getSoloCombinedStandings()
+        : [...(State.liveGame.players || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const code = State.liveGame.code || 'SOLO';
+      const rankLabels = ['🏆 1ST', '🔥 2ND', '⭐ 3RD', '🎮 4TH', '👾 5TH'];
+
+      const segments = [];
+      if (players.length > 0) {
+        players.slice(0, 5).forEach((p, idx) => {
+          const streakStr = p.streak >= 2 ? ` 🔥${p.streak}x` : '';
+          segments.push(`${rankLabels[idx] || '#' + (idx + 1)}: ${p.name} (${(p.score || 0).toLocaleString()} PTS${streakStr})`);
+        });
+      } else {
+        segments.push('👾 WAITING FOR CHALLENGERS TO JOIN!');
+      }
+      segments.push(`🎮 BONQUIZ LIVE • CODE: ${code}`);
+      if (State.liveGame.data?.title) {
+        segments.push(`📚 ${State.liveGame.data.title}`);
+      }
+
+      const content = segments.join('  •  ') + '  •  ';
+      track.innerHTML = `<span class="px-4">${escapeHtml(content)}</span><span class="px-4">${escapeHtml(content)}</span>`;
+    }
+
+    /* =========================================================================
+       10. GEMINI AI QUESTION BUILDER (WITH SLIDES/WORKSHEET SUPPORT + FALLBACK)
+       ========================================================================= */
+    const GeminiBuilder = {
+      async generate({ apiKey, topic, grade, count, slidesUrl, notesText }) {
+        const activeSet = State.questionSets.find((s) => s.id === State.activeSetId);
+        const defaultTimer = activeSet?.defaultTimer || 10;
+
+        const cleanKey = (apiKey || '').trim();
+        if (cleanKey) {
+          localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, cleanKey);
+          State.geminiApiKey = cleanKey;
+
+          const prompt = `Create ${count} engaging multiple-choice classroom quiz questions for ${grade}.
+Topic: ${topic || 'General Classroom Review'}
+${slidesUrl ? `Reference Google Slides / Worksheet URL: ${slidesUrl}` : ''}
+${notesText ? `Source Notes / Worksheet Content:\n${notesText.slice(0, 4000)}` : ''}
+Return ONLY a valid JSON array of objects with this exact schema:
+[{"text":"Question?","options":["A","B","C","D"],"correctIndex":0,"explanation":"Short explanation"}]`;
+
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 140)}`);
+          }
+
+          const json = await res.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          const parsed = JSON.parse(rawText);
+          return parsed.map((item, idx) => ({
+            id: 'ai-' + Date.now() + '-' + idx,
+            text: item.text || 'Untitled Question',
+            options: Array.isArray(item.options) && item.options.length === 4 ? item.options : ['Option A', 'Option B', 'Option C', 'Option D'],
+            correctIndex: (item.correctIndex >= 0 && item.correctIndex <= 3) ? item.correctIndex : 0,
+            timeLimit: defaultTimer,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: item.explanation || ''
+          }));
+        }
+
+        // Smart Built-in Generator when no API key is entered
+        const baseTopic = topic || (slidesUrl ? 'Linked Google Slides Lesson' : 'Classroom Challenge');
+        const templates = [
+          {
+            text: `What is a key concept introduced in "${baseTopic}" (${grade})?`,
+            options: ['Core Vocabulary & Facts', 'Random Guesswork', 'Unrelated Trivia', 'None of the Above'],
+            correctIndex: 0,
+            explanation: `Understanding the core concepts of ${baseTopic} builds a strong foundation.`
+          },
+          {
+            text: `Which strategy works best when solving a problem in "${baseTopic}"?`,
+            options: ['Skip reading the prompt', 'Break it into smaller steps', 'Close your notebook', 'Guess immediately'],
+            correctIndex: 1,
+            explanation: 'Breaking problems into smaller steps improves accuracy and confidence.'
+          },
+          {
+            text: `True or False: Reviewing examples from "${baseTopic}" helps reinforce memory.`,
+            options: ['True — practice strengthens recall', 'False — never review', 'Only on Mondays', 'Only with closed eyes'],
+            correctIndex: 0,
+            explanation: 'Active recall and reviewing examples significantly boost learning.'
+          },
+          {
+            text: `How can you verify your answer during a "${baseTopic}" activity?`,
+            options: ['Check your reasoning & evidence', 'Erase your work', 'Ignore the clues', 'Pick the longest word'],
+            correctIndex: 0,
+            explanation: 'Checking evidence and reasoning catches small mistakes.'
+          },
+          {
+            text: `Which skill is most valuable when collaborating on "${baseTopic}"?`,
+            options: ['Listening & sharing ideas', 'Talking over teammates', 'Hiding your notes', 'Rushing without checking'],
+            correctIndex: 0,
+            explanation: 'Great classroom teams listen actively and share ideas clearly.'
+          }
+        ];
+
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const tpl = templates[i % templates.length];
+          out.push({
+            id: 'ai-' + Date.now() + '-' + i,
+            text: tpl.text,
+            options: [...tpl.options],
+            correctIndex: tpl.correctIndex,
+            timeLimit: defaultTimer,
+            points: 1000,
+            mediaType: 'none',
+            mediaUrl: '',
+            explanation: tpl.explanation
+          });
+        }
+        return out;
+      }
+    };
+
+    /* =========================================================================
+       11. GITHUB QUESTION SET VAULT (PUSH / PULL / EXPORT / IMPORT JSON)
+       ========================================================================= */
+    const GitHubVault = {
+      async pushSet(qSet) {
+        if (!qSet) return;
+        const { owner, repo, branch, folder, token } = State.github;
+        if (!owner || !repo || !token) {
+          showToast('Configure Owner, Repo & Token in GitHub Vault first!', 'warn');
+          App.navigate('github');
+          return;
+        }
+        try {
+          const slug = (qSet.title || 'bonquiz-set').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'set';
+          const path = `${folder ? folder.replace(/^\/|\/$/g, '') + '/' : ''}${slug}.json`;
+          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+
+          let sha = undefined;
+          const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch || 'main')}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (checkRes.ok) {
+            const existing = await checkRes.json();
+            sha = existing.sha;
+          }
+
+          const contentStr = JSON.stringify(qSet, null, 2);
+          const encoded = btoa(unescape(encodeURIComponent(contentStr)));
+
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `BonQuiz: Save question set "${qSet.title}"`,
+              content: encoded,
+              branch: branch || 'main',
+              ...(sha ? { sha } : {})
+            })
+          });
+
+          if (!putRes.ok) {
+            const err = await putRes.json().catch(() => ({}));
+            throw new Error(err.message || `GitHub HTTP ${putRes.status}`);
+          }
+          SoundFX.play('correct');
+          showToast(`Pushed "${qSet.title}" to GitHub!`, 'success');
+        } catch (err) {
+          SoundFX.play('wrong');
+          showToast(`GitHub Push failed: ${err.message}`, 'error');
+        }
+      },
+
+      async listSets() {
+        const { owner, repo, branch, folder, token } = State.github;
+        if (!owner || !repo) {
+          showToast('Enter GitHub Owner and Repo name first.', 'warn');
+          return;
+        }
+        try {
+          const path = folder ? folder.replace(/^\/|\/$/g, '') : '';
+          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}?ref=${encodeURIComponent(branch || 'main')}`;
+          const headers = { Accept: 'application/vnd.github+json' };
+          if (token) headers.Authorization = `Bearer ${token}`;
+
+          const res = await fetch(apiUrl, { headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const items = await res.json();
+          State.githubFiles = Array.isArray(items) ? items.filter((f) => f.name.endsWith('.json')) : [];
+          SoundFX.play('click');
+          showToast(`Found ${State.githubFiles.length} JSON set(s) in repo.`, 'success');
+          App.render();
+        } catch (err) {
+          SoundFX.play('wrong');
+          showToast(`Could not list repo files: ${err.message}`, 'error');
+        }
+      },
+
+      async pullFile(downloadUrl, name) {
+        try {
+          const res = await fetch(downloadUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const qSet = await res.json();
+          if (!qSet.questions || !Array.isArray(qSet.questions)) throw new Error('Invalid BonQuiz JSON format');
+          qSet.id = qSet.id || ('gh-' + Date.now());
+          const idx = State.questionSets.findIndex((s) => s.id === qSet.id);
+          if (idx >= 0) State.questionSets[idx] = qSet;
+          else State.questionSets.unshift(qSet);
+          State.activeSetId = qSet.id;
+          State.saveSets();
+          SoundFX.play('correct');
+          showToast(`Imported "${qSet.title || name}" into Teacher Studio!`, 'success');
+          App.navigate('studio');
+        } catch (err) {
+          SoundFX.play('wrong');
+          showToast(`Pull failed: ${err.message}`, 'error');
+        }
+      },
+
+      exportLocalJson(qSet) {
+        if (!qSet) return;
+        const blob = new Blob([JSON.stringify(qSet, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(qSet.title || 'bonquiz-set').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        SoundFX.play('click');
+        showToast('Exported JSON file!', 'success');
+      },
+
+      importLocalJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const qSet = JSON.parse(e.target.result);
+            if (!qSet.questions || !Array.isArray(qSet.questions)) throw new Error('Missing questions array');
+            qSet.id = 'imp-' + Date.now();
+            qSet.defaultTimer = qSet.defaultTimer || 10;
+            State.questionSets.unshift(qSet);
+            State.activeSetId = qSet.id;
+            State.saveSets();
+            SoundFX.play('correct');
+            showToast(`Imported "${qSet.title || file.name}"!`, 'success');
+            App.navigate('studio');
+          } catch (err) {
+            SoundFX.play('wrong');
+            showToast('Invalid JSON file: ' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+
+    /* =========================================================================
+       12. LIVE MULTIPLAYER & SOLO GAME ENGINE (BroadcastChannel + LocalStorage)
+       ========================================================================= */
+    const GameEngine = {
+      generateCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      },
+
+      cleanup() {
+        if (State.liveGame.localTimer) {
+          clearInterval(State.liveGame.localTimer);
+          State.liveGame.localTimer = null;
+        }
+        if (State.liveGame.channel) {
+          try { State.liveGame.channel.close(); } catch (e) {}
+          State.liveGame.channel = null;
+        }
+      },
+
+      storageKey(code) {
+        return `bonquiz_live_${code}`;
+      },
+
+      saveRoom(code, roomState) {
+        try {
+          localStorage.setItem(this.storageKey(code), JSON.stringify(roomState));
+        } catch (e) {}
+      },
+
+      loadRoom(code) {
+        try {
+          const raw = localStorage.getItem(this.storageKey(code));
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      },
+
+      broadcastState() {
+        if (!State.liveGame.code || !State.liveGame.data) return;
+        const payload = {
+          data: State.liveGame.data,
+          players: State.liveGame.players
+        };
+        this.saveRoom(State.liveGame.code, payload);
+        if (State.liveGame.channel) {
+          State.liveGame.channel.postMessage({ type: 'state-sync', ...payload });
+        }
+      },
+
+      attachChannel(code, isHost) {
+        if (State.liveGame.channel) {
+          try { State.liveGame.channel.close(); } catch (e) {}
+        }
+        if (typeof BroadcastChannel === 'undefined') return;
+        const ch = new BroadcastChannel(`bonquiz_room_${code}`);
+        State.liveGame.channel = ch;
+        ch.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg) return;
+          if (isHost && msg.type === 'player-join') {
+            const usePregen = !!State.liveGame.data?.options?.pregenOnly;
+            const incoming = {
+              ...msg.player,
+              ownName: msg.player.ownName || msg.player.name,
+              pregenName: msg.player.pregenName || NameGen.generate(),
+              usePregen
+            };
+            incoming.name = incoming.usePregen ? incoming.pregenName : incoming.ownName;
+            const exists = State.liveGame.players.findIndex((p) => p.uid === incoming.uid);
+            if (exists >= 0) State.liveGame.players[exists] = incoming;
+            else State.liveGame.players.push(incoming);
+            SoundFX.play('join');
+            this.broadcastState();
+            App.render();
+          } else if (isHost && msg.type === 'player-answer') {
+            this.handleHostReceiveAnswer(msg.uid, msg.optionIndex, msg.timeLeft);
+          } else if (!isHost && msg.type === 'state-sync') {
+            const prevStatus = State.liveGame.data?.status;
+            const prevIdx = State.liveGame.data?.currentIndex;
+            State.liveGame.data = msg.data;
+            State.liveGame.players = msg.players || [];
+
+            if (msg.data.status === 'question' && (prevStatus !== 'question' || prevIdx !== msg.data.currentIndex)) {
+              State.liveGame.hasAnswered = false;
+              State.liveGame.selectedOption = null;
+              State.liveGame.lastResult = null;
+              this.startLocalCountdown(msg.data.questions[msg.data.currentIndex]?.timeLimit || 10, false);
+              if (State.view === 'student-lobby') State.view = 'student-game';
+            } else if (msg.data.status === 'reveal' && prevStatus !== 'reveal') {
+              if (State.liveGame.localTimer) clearInterval(State.liveGame.localTimer);
+            } else if (msg.data.status === 'finished' && prevStatus !== 'finished') {
+              if (State.liveGame.localTimer) clearInterval(State.liveGame.localTimer);
+              SoundFX.play('fanfare');
+              launchConfetti();
+            }
+            App.render();
+          }
+        };
+      },
+
+      hostGame(qSet) {
+        if (!qSet || !qSet.questions || qSet.questions.length === 0) {
+          showToast('Add at least 1 question before hosting!', 'warn');
+          return;
+        }
+        this.cleanup();
+        const code = this.generateCode();
+        const data = {
+          code,
+          title: qSet.title,
+          status: 'lobby', // lobby | question | reveal | finished
+          currentIndex: 0,
+          options: { pregenOnly: false },
+          questions: JSON.parse(JSON.stringify(qSet.questions))
+        };
+        State.liveGame = {
+          code,
+          isHost: true,
+          isSolo: false,
+          channel: null,
+          data,
+          players: [],
+          bots: [],
+          localTimer: null,
+          timeLeft: qSet.questions[0]?.timeLimit || 10,
+          hasAnswered: false,
+          selectedOption: null,
+          lastResult: null,
+          soloScore: 0,
+          soloStreak: 0,
+          soloBestStreak: 0,
+          soloCorrectCount: 0
+        };
+        this.attachChannel(code, true);
+        this.broadcastState();
+        SoundFX.play('join');
+        App.navigate('host-lobby', true);
+      },
+
+      joinGame(rawCode) {
+        const code = (rawCode || '').trim().toUpperCase();
+        if (!code || code.length < 4) {
+          showToast('Please enter a valid 6-character Game Code!', 'warn');
+          return;
+        }
+        const room = this.loadRoom(code);
+        if (!room || !room.data) {
+          showToast(`No live room found for code "${code}". Host a game in Teacher Mode or try Solo Test Play!`, 'error');
+          return;
+        }
+        this.cleanup();
+
+        const ownName = State.studentProfile.name.trim() || NameGen.generate();
+        const pregenName = NameGen.generate();
+        const usePregen = !!room.data.options?.pregenOnly;
+        const playerName = usePregen ? pregenName : ownName;
+
+        if (usePregen) {
+          showToast(`Teacher enabled Pregenerated Names! Playing as ${playerName}`, 'info');
+        }
+
+        const playerObj = {
+          uid: State.studentProfile.uid,
+          name: playerName,
+          ownName,
+          pregenName,
+          usePregen,
+          avatarUrl: State.studentProfile.avatarUrl,
+          score: 0,
+          streak: 0,
+          bestStreak: 0,
+          correctCount: 0,
+          lastAnswerIndex: null,
+          lastAnsweredQ: -1
+        };
+
+        const existingPlayers = Array.isArray(room.players) ? [...room.players] : [];
+        if (!existingPlayers.some((p) => p.uid === playerObj.uid)) {
+          existingPlayers.push(playerObj);
+        }
+
+        State.liveGame = {
+          code,
+          isHost: false,
+          isSolo: false,
+          channel: null,
+          data: room.data,
+          players: existingPlayers,
+          bots: [],
+          localTimer: null,
+          timeLeft: 10,
+          hasAnswered: false,
+          selectedOption: null,
+          lastResult: null,
+          soloScore: 0,
+          soloStreak: 0,
+          soloBestStreak: 0,
+          soloCorrectCount: 0
+        };
+
+        this.attachChannel(code, false);
+        if (State.liveGame.channel) {
+          State.liveGame.channel.postMessage({ type: 'player-join', player: playerObj });
+        }
+        SoundFX.play('join');
+        App.navigate(room.data.status === 'lobby' ? 'student-lobby' : 'student-game', true);
+      },
+
+      addBotToHostLobby() {
+        const sampleStudentNames = ['Alex M.', 'Jordan K.', 'Samira R.', 'Liam T.', 'Maya C.', 'Noah P.', 'Chloe W.', 'Ethan B.'];
+        const ownName = sampleStudentNames[Math.floor(Math.random() * sampleStudentNames.length)] + ' 🤖';
+        const pregenName = NameGen.generate() + ' 🤖';
+        const usePregen = !!State.liveGame.data?.options?.pregenOnly;
+        const bot = {
+          uid: 'bot-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          name: usePregen ? pregenName : ownName,
+          ownName,
+          pregenName,
+          usePregen,
+          avatarUrl: AvatarEngine.toDataURL(AvatarEngine.randomConfig()),
+          score: 0,
+          streak: 0,
+          bestStreak: 0,
+          correctCount: 0,
+          isBot: true,
+          lastAnswerIndex: null,
+          lastAnsweredQ: -1
+        };
+        State.liveGame.players.push(bot);
+        SoundFX.play('join');
+        this.broadcastState();
+        App.render();
+      },
+
+      setHostNameMode(pregenOnly) {
+        if (!State.liveGame.data) return;
+        State.liveGame.data.options = {
+          ...(State.liveGame.data.options || {}),
+          pregenOnly: !!pregenOnly
+        };
+        State.liveGame.players.forEach((p) => {
+          p.ownName = p.ownName || p.name;
+          p.pregenName = p.pregenName || NameGen.generate();
+          p.usePregen = !!pregenOnly;
+          p.name = p.usePregen ? p.pregenName : p.ownName;
+        });
+        SoundFX.play('click');
+        showToast(
+          pregenOnly
+            ? 'Switched lobby to Pregenerated Names!'
+            : 'Switched lobby to Own Student Names!',
+          'info'
+        );
+        this.broadcastState();
+        App.render();
+      },
+
+      togglePlayerNameMode(uid) {
+        const p = State.liveGame.players.find((x) => x.uid === uid);
+        if (!p) return;
+        p.ownName = p.ownName || p.name;
+        p.pregenName = p.pregenName || NameGen.generate();
+        p.usePregen = !p.usePregen;
+        p.name = p.usePregen ? p.pregenName : p.ownName;
+        SoundFX.play('click');
+        this.broadcastState();
+        App.render();
+      },
+
+      rerollPlayerPregenName(uid) {
+        const p = State.liveGame.players.find((x) => x.uid === uid);
+        if (!p) return;
+        p.pregenName = NameGen.generate() + (p.isBot ? ' 🤖' : '');
+        p.usePregen = true;
+        p.name = p.pregenName;
+        SoundFX.play('click');
+        this.broadcastState();
+        App.render();
+      },
+
+      startHostQuestion(index) {
+        const g = State.liveGame.data;
+        if (!g) return;
+        g.currentIndex = index;
+        g.status = 'question';
+        const q = g.questions[index];
+        const limit = q?.timeLimit || 10;
+
+        // Reset per-question flags
+        State.liveGame.players.forEach((p) => {
+          p.lastAnswerIndex = null;
+          p.lastAnsweredQ = -1;
+        });
+
+        this.broadcastState();
+        State.view = 'host-game';
+        App.render();
+
+        this.startLocalCountdown(limit, true);
+
+        // Simulate bot answers in Host mode
+        State.liveGame.players.filter((p) => p.isBot).forEach((bot) => {
+          const delayMs = 1200 + Math.random() * Math.max(1500, (limit - 2) * 1000);
+          setTimeout(() => {
+            if (State.liveGame.data?.status === 'question' && State.liveGame.data?.currentIndex === index) {
+              const isRight = Math.random() < 0.72;
+              const opt = isRight ? q.correctIndex : Math.floor(Math.random() * 4);
+              this.handleHostReceiveAnswer(bot.uid, opt, Math.max(1, State.liveGame.timeLeft));
+            }
+          }, delayMs);
+        });
+      },
+
+      handleHostReceiveAnswer(uid, optionIndex, timeLeft) {
+        const g = State.liveGame.data;
+        if (!g || g.status !== 'question') return;
+        const player = State.liveGame.players.find((p) => p.uid === uid);
+        if (!player || player.lastAnsweredQ === g.currentIndex) return;
+
+        const q = g.questions[g.currentIndex];
+        const isFinal = g.currentIndex === g.questions.length - 1 && g.questions.length > 1;
+        const multiplier = isFinal ? 2 : 1;
+        const isCorrect = optionIndex === q.correctIndex;
+
+        player.lastAnswerIndex = optionIndex;
+        player.lastAnsweredQ = g.currentIndex;
+
+        if (isCorrect) {
+          const speedBonus = Math.round(((timeLeft || 0) / (q.timeLimit || 10)) * 500);
+          player.streak = (player.streak || 0) + 1;
+          player.bestStreak = Math.max(player.bestStreak || 0, player.streak);
+          player.correctCount = (player.correctCount || 0) + 1;
+          player.score = (player.score || 0) + ((q.points || 1000) + speedBonus) * multiplier;
+        } else {
+          player.streak = 0;
+        }
+
+        this.broadcastState();
+        App.render();
+      },
+
+      revealHostAnswer() {
+        if (State.liveGame.localTimer) {
+          clearInterval(State.liveGame.localTimer);
+          State.liveGame.localTimer = null;
+        }
+        const g = State.liveGame.data;
+        if (!g) return;
+        g.status = 'reveal';
+        SoundFX.play('click');
+        this.broadcastState();
+        App.render();
+      },
+
+      nextHostStep() {
+        const g = State.liveGame.data;
+        if (!g) return;
+        const nextIdx = g.currentIndex + 1;
+        if (nextIdx >= g.questions.length) {
+          CutsceneEngine.play('drumroll', {}, () => {
+            g.status = 'finished';
+            this.broadcastState();
+            SoundFX.play('fanfare');
+            launchConfetti();
+            App.render();
+          });
+          return;
+        }
+
+        const total = g.questions.length;
+        const sorted = [...State.liveGame.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const leader = sorted[0];
+
+        if (nextIdx === total - 1 && total > 1) {
+          CutsceneEngine.play('final-boss', {}, () => this.startHostQuestion(nextIdx));
+        } else if (total >= 4 && nextIdx === Math.floor(total / 2)) {
+          CutsceneEngine.play('halfway', {
+            leaderName: leader?.name,
+            leaderAvatar: leader?.avatarUrl
+          }, () => this.startHostQuestion(nextIdx));
+        } else {
+          this.startHostQuestion(nextIdx);
+        }
+      },
+
+      submitStudentAnswer(optionIndex) {
+        if (State.liveGame.hasAnswered) return;
+        const g = State.liveGame.data;
+        if (!g || g.status !== 'question') return;
+
+        State.liveGame.hasAnswered = true;
+        State.liveGame.selectedOption = optionIndex;
+        const q = g.questions[g.currentIndex];
+        const isCorrect = optionIndex === q.correctIndex;
+        State.liveGame.lastResult = isCorrect ? 'correct' : 'wrong';
+        SoundFX.play(isCorrect ? 'correct' : 'wrong');
+
+        if (State.liveGame.channel) {
+          State.liveGame.channel.postMessage({
+            type: 'player-answer',
+            uid: State.studentProfile.uid,
+            optionIndex,
+            timeLeft: State.liveGame.timeLeft
+          });
+        }
+        App.render();
+      },
+
+      /* ---------- SOLO TEST PLAY (WITH 3 BOT OPPONENTS) ---------- */
+      startSoloPlay(qSet) {
+        if (!qSet || !qSet.questions || qSet.questions.length === 0) {
+          showToast('Add at least 1 question first!', 'warn');
+          return;
+        }
+        this.cleanup();
+        const bots = [
+          { uid: 'b1', name: NameGen.generate(), avatarUrl: AvatarEngine.toDataURL(AvatarEngine.randomConfig()), score: 0, streak: 0, bestStreak: 0, correctCount: 0 },
+          { uid: 'b2', name: NameGen.generate(), avatarUrl: AvatarEngine.toDataURL(AvatarEngine.randomConfig()), score: 0, streak: 0, bestStreak: 0, correctCount: 0 },
+          { uid: 'b3', name: NameGen.generate(), avatarUrl: AvatarEngine.toDataURL(AvatarEngine.randomConfig()), score: 0, streak: 0, bestStreak: 0, correctCount: 0 }
+        ];
+        State.liveGame = {
+          code: 'SOLO',
+          isHost: false,
+          isSolo: true,
+          channel: null,
+          data: {
+            title: qSet.title,
+            status: 'question',
+            currentIndex: 0,
+            questions: JSON.parse(JSON.stringify(qSet.questions))
+          },
+          players: [],
+          bots,
+          localTimer: null,
+          timeLeft: qSet.questions[0]?.timeLimit || 10,
+          hasAnswered: false,
+          selectedOption: null,
+          lastResult: null,
+          soloScore: 0,
+          soloStreak: 0,
+          soloBestStreak: 0,
+          soloCorrectCount: 0
+        };
+
+        CutsceneEngine.play('intro', {
+          title: qSet.title,
+          avatars: [State.studentProfile.avatarUrl, ...bots.map((b) => b.avatarUrl)]
+        }, () => {
+          State.view = 'solo-play';
+          this.startSoloQuestion(0);
+        });
+      },
+
+      startSoloQuestion(index) {
+        const g = State.liveGame.data;
+        if (!g) return;
+        g.currentIndex = index;
+        g.status = 'question';
+        State.liveGame.hasAnswered = false;
+        State.liveGame.selectedOption = null;
+        State.liveGame.lastResult = null;
+        const limit = g.questions[index]?.timeLimit || 10;
+        App.render();
+        this.startLocalCountdown(limit, false, true);
+      },
+
+      submitSoloAnswer(optionIndex) {
+        if (State.liveGame.hasAnswered) return;
+        if (State.liveGame.localTimer) {
+          clearInterval(State.liveGame.localTimer);
+          State.liveGame.localTimer = null;
+        }
+        const g = State.liveGame.data;
+        const q = g.questions[g.currentIndex];
+        const isFinal = g.currentIndex === g.questions.length - 1 && g.questions.length > 1;
+        const multiplier = isFinal ? 2 : 1;
+
+        State.liveGame.hasAnswered = true;
+        State.liveGame.selectedOption = optionIndex;
+
+        const isCorrect = optionIndex === q.correctIndex;
+        if (isCorrect) {
+          const speedBonus = Math.round((State.liveGame.timeLeft / (q.timeLimit || 10)) * 500);
+          State.liveGame.soloStreak++;
+          State.liveGame.soloBestStreak = Math.max(State.liveGame.soloBestStreak, State.liveGame.soloStreak);
+          State.liveGame.soloCorrectCount++;
+          State.liveGame.soloScore += ((q.points || 1000) + speedBonus) * multiplier;
+          State.liveGame.lastResult = 'correct';
+          SoundFX.play('correct');
+        } else {
+          State.liveGame.soloStreak = 0;
+          State.liveGame.lastResult = 'wrong';
+          SoundFX.play('wrong');
+        }
+
+        // Update bot opponents
+        State.liveGame.bots.forEach((b) => {
+          if (Math.random() < 0.7) {
+            b.streak++;
+            b.bestStreak = Math.max(b.bestStreak, b.streak);
+            b.correctCount++;
+            b.score += ((q.points || 1000) + Math.floor(Math.random() * 420)) * multiplier;
+          } else {
+            b.streak = 0;
+          }
+        });
+
+        g.status = 'reveal';
+        App.render();
+      },
+
+      nextSoloStep() {
+        const g = State.liveGame.data;
+        if (!g) return;
+        const nextIdx = g.currentIndex + 1;
+        if (nextIdx >= g.questions.length) {
+          CutsceneEngine.play('drumroll', {}, () => {
+            g.status = 'finished';
+            SoundFX.play('fanfare');
+            launchConfetti();
+            App.render();
+          });
+          return;
+        }
+
+        const total = g.questions.length;
+        const standings = getSoloCombinedStandings();
+        const leader = standings[0];
+
+        if (nextIdx === total - 1 && total > 1) {
+          CutsceneEngine.play('final-boss', {}, () => this.startSoloQuestion(nextIdx));
+        } else if (State.liveGame.soloStreak >= 2 && nextIdx < total - 1) {
+          CutsceneEngine.play('streak', {
+            headline: `🔥 ${State.liveGame.soloStreak}X STREAK ON FIRE!`,
+            subtext: `${State.studentProfile.name} is unstoppable!`
+          }, () => this.startSoloQuestion(nextIdx));
+        } else if (total >= 4 && nextIdx === Math.floor(total / 2)) {
+          CutsceneEngine.play('halfway', {
+            leaderName: leader?.name,
+            leaderAvatar: leader?.avatarUrl
+          }, () => this.startSoloQuestion(nextIdx));
+        } else {
+          this.startSoloQuestion(nextIdx);
+        }
+      },
+
+      startLocalCountdown(seconds, isHostMode = false, isSoloMode = false) {
+        if (State.liveGame.localTimer) clearInterval(State.liveGame.localTimer);
+        State.liveGame.timeLeft = seconds;
+        const updateTimerUI = () => {
+          const el = document.getElementById('live-timer-value');
+          const bar = document.getElementById('live-timer-bar');
+          if (el) el.textContent = `${State.liveGame.timeLeft}s`;
+          if (bar) {
+            const pct = Math.max(0, (State.liveGame.timeLeft / seconds) * 100);
+            bar.style.width = `${pct}%`;
+          }
+        };
+        updateTimerUI();
+        State.liveGame.localTimer = setInterval(() => {
+          State.liveGame.timeLeft--;
+          if (State.liveGame.timeLeft <= 3 && State.liveGame.timeLeft > 0) {
+            SoundFX.play('tick');
+          }
+          updateTimerUI();
+          if (State.liveGame.timeLeft <= 0) {
+            clearInterval(State.liveGame.localTimer);
+            State.liveGame.localTimer = null;
+            if (isHostMode) {
+              this.revealHostAnswer();
+            } else if (isSoloMode && !State.liveGame.hasAnswered) {
+              this.submitSoloAnswer(-1);
+            }
+          }
+        }, 1000);
+      }
+    };
+
+    /* =========================================================================
+       13. MAIN APPLICATION CONTROLLER & VIEWS
+       ========================================================================= */
+    const App = {
+      navigate(view, keepLive = false) {
+        if (!keepLive && !['host-lobby', 'host-game', 'student-lobby', 'student-game', 'solo-play'].includes(view)) {
+          GameEngine.cleanup();
+        }
+        SoundFX.play('click');
+        State.view = view;
+        this.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      requestTeacherAccess(targetView) {
+        if (State.teacherUnlocked) {
+          this.navigate(targetView);
+          return;
+        }
+        this.openAuthModal(targetView);
+      },
+
+      openAuthModal(targetView = 'studio') {
+        if (State.teacherUnlocked) {
+          openModal(
+            '🏫 TEACHER MODE UNLOCKED',
+            `
+              <div class="pixel-box-sm bg-[#121026] p-4 flex items-center gap-3">
+                <div class="text-3xl">👩‍🏫</div>
+                <div>
+                  <div class="font-silk text-sm text-emerald-400">Logged in as Teacher</div>
+                  <div class="text-xs text-slate-300">Full access to Question Studio, Gemini AI Builder, Default Timers & GitHub Vault.</div>
+                </div>
+              </div>
+            `,
+            `
+              <button onclick="App.lockTeacherMode()" class="pixel-btn bg-rose-600 text-white px-4 py-2 font-silk text-xs">🔒 Lock / Logout</button>
+              <button onclick="closeModal()" class="pixel-btn bg-blue-600 text-white px-4 py-2 font-silk text-xs">Close</button>
+            `
+          );
+          return;
+        }
+
+        openModal(
+          '🔒 TEACHER MODE PASSWORD GATE',
+          `
+            <p class="text-sm text-slate-300">Enter the Teacher Mode password to create questions, configure timers, use Gemini AI, and host live games.</p>
+            <div class="space-y-2 mt-3">
+              <label class="block font-silk text-xs text-yellow-300">TEACHER PASSWORD</label>
+              <input id="teacher-pwd-input" type="password" placeholder="Enter password..."
+                onkeydown="if(event.key==='Enter') App.verifyTeacherPassword('${escapeHtml(targetView)}')"
+                class="pixel-input w-full px-3 py-2.5 text-sm" />
+              <div id="teacher-pwd-err" class="text-xs text-rose-400 hidden">Incorrect password! Try again.</div>
+            </div>
+          `,
+          `
+            <button onclick="closeModal()" class="pixel-btn bg-[#26224d] text-slate-300 px-4 py-2 font-silk text-xs">Cancel</button>
+            <button onclick="App.verifyTeacherPassword('${escapeHtml(targetView)}')" class="pixel-btn bg-emerald-500 text-[#090814] px-4 py-2 font-silk text-xs font-bold">🔓 Unlock Teacher Mode</button>
+          `
+        );
+        setTimeout(() => document.getElementById('teacher-pwd-input')?.focus(), 50);
+      },
+
+      verifyTeacherPassword(targetView) {
+        const input = document.getElementById('teacher-pwd-input');
+        const err = document.getElementById('teacher-pwd-err');
+        const val = (input?.value || '').trim();
+        if (val === 'Rocky') {
+          State.teacherUnlocked = true;
+          State.teacherProfile = { name: 'Teacher (Rocky)', email: 'teacher@school.edu' };
+          SoundFX.play('correct');
+          closeModal();
+          showToast('Teacher Mode Unlocked!', 'success');
+          this.updateAuthBadge();
+          this.navigate(targetView || 'studio');
+        } else {
+          SoundFX.play('wrong');
+          if (err) err.classList.remove('hidden');
+        }
+      },
+
+      lockTeacherMode() {
+        State.teacherUnlocked = false;
+        State.teacherProfile = null;
+        closeModal();
+        SoundFX.play('click');
+        showToast('Teacher Mode locked.', 'info');
+        this.updateAuthBadge();
+        if (['studio', 'github', 'host-lobby', 'host-game'].includes(State.view)) {
+          this.navigate('home');
+        }
+      },
+
+      updateAuthBadge() {
+        const btn = document.getElementById('auth-status-btn');
+        if (!btn) return;
+        if (State.teacherUnlocked) {
+          btn.textContent = '🔓 Teacher: ON';
+          btn.className = 'pixel-btn bg-emerald-500 text-[#090814] font-bold px-2.5 py-1.5 font-silk text-xs max-w-[170px] truncate';
+        } else {
+          btn.textContent = '🔒 Teacher Login';
+          btn.className = 'pixel-btn bg-[#2b2659] text-sky-200 px-2.5 py-1.5 font-silk text-xs max-w-[170px] truncate';
+        }
+      },
+
+      openExpansionHub() {
+        SoundFX.play('click');
+        openModal(
+          '🚀 BONQUIZ GAME MODES & ROADMAP',
+          `
+            <p class="text-xs text-slate-300 mb-3">BonQuiz is built with a modular arcade engine so new classroom game modes can be plugged in seamlessly:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="pixel-box-sm bg-[#26224d] p-3 border-emerald-400">
+                <div class="font-silk text-xs text-emerald-400 mb-1">✅ CLASSIC ARCADE (LIVE)</div>
+                <p class="text-xs text-slate-300">Fast 10s countdowns, streak bonuses, 2X final boss round, cutscenes & victory podium.</p>
+              </div>
+              <div class="pixel-box-sm bg-[#161331] p-3 opacity-85">
+                <div class="font-silk text-xs text-yellow-300 mb-1">🏰 TOWER DEFENSE (NEXT)</div>
+                <p class="text-xs text-slate-400">Answer correctly to earn pixel tokens and deploy retro towers against waves of slimes.</p>
+              </div>
+              <div class="pixel-box-sm bg-[#161331] p-3 opacity-85">
+                <div class="font-silk text-xs text-pink-400 mb-1">🏎️ PIXEL GRAND PRIX (SOON)</div>
+                <p class="text-xs text-slate-400">Turbo boost your 32-bit kart down the race track with every correct answer streak.</p>
+              </div>
+              <div class="pixel-box-sm bg-[#161331] p-3 opacity-85">
+                <div class="font-silk text-xs text-sky-300 mb-1">💎 TREASURE VAULT (SOON)</div>
+                <p class="text-xs text-slate-400">Open pixel chests, swap gold, or shield your score in a Blooket-style classroom frenzy.</p>
+              </div>
+            </div>
+          `,
+          `<button onclick="closeModal()" class="pixel-btn bg-blue-600 text-white px-4 py-2 font-silk text-xs">Awesome!</button>`
+        );
+      },
+
+      copyGameCode(code) {
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied Game Code: ${code}`, 'success');
+        } catch (e) {
+          showToast(`Game Code: ${code}`, 'info');
+        }
+        document.body.removeChild(temp);
+      },
+
+      startHostGameWithIntro() {
+        const g = State.liveGame.data;
+        if (!g) return;
+        const avatars = State.liveGame.players.map((p) => p.avatarUrl);
+        CutsceneEngine.play('intro', { title: g.title, avatars }, () => {
+          GameEngine.startHostQuestion(0);
+        });
+      },
+
+      /* ---------- HOME VIEW ---------- */
+      viewHome() {
+        const sp = State.studentProfile;
+        return `
+          <div class="space-y-8">
+            <!-- Hero Section -->
+            <div class="pixel-box bg-gradient-to-br from-[#1d1a3b] via-[#261f52] to-[#1d1a3b] p-6 sm:p-8">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="inline-block px-3 py-1 pixel-box-sm bg-yellow-400 text-[#090814] font-silk text-xs font-bold">
+                    ★ 32-BIT CLASSROOM QUIZ ARCADE ★
+                  </div>
+                  <h1 class="font-pixel text-2xl sm:text-4xl text-yellow-400 leading-snug">
+                    LEVEL UP LEARNING WITH <span class="text-pink-400">BONQUIZ!</span>
+                  </h1>
+                  <p class="text-slate-200 text-sm sm:text-base max-w-xl">
+                    Join live games with a Game Code, build your own 32-bit pixel hero, and battle through 10-second rounds, animated cutscenes, and double-points boss questions!
+                  </p>
+
+                  <!-- Join Game Form -->
+                  <div class="pixel-box-sm bg-[#121026] p-4 space-y-3">
+                    <div class="font-silk text-xs text-sky-300">🎮 STUDENT QUICK JOIN</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-[11px] font-silk text-slate-400 mb-1">GAME CODE</label>
+                        <input id="join-code-input" type="text" maxlength="6" placeholder="e.g. X7K9P2"
+                          class="pixel-input w-full px-3 py-2.5 font-pixel text-sm uppercase tracking-widest text-yellow-300" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-silk text-slate-400 mb-1">SCHOOL ACCOUNT (OPTIONAL)</label>
+                        <input id="student-email-input" type="email" value="${escapeHtml(sp.schoolEmail)}" placeholder="student@school.edu"
+                          onchange="App.updateStudentEmail(this.value)"
+                          class="pixel-input w-full px-3 py-2.5 text-sm" />
+                      </div>
+                    </div>
+
+                    <!-- Student Name Option -->
+                    <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+                      <div class="flex-1">
+                        <label class="block text-[11px] font-silk text-slate-400 mb-1">PLAYER DISPLAY NAME</label>
+                        <input id="student-name-input" type="text" value="${escapeHtml(sp.name)}" placeholder="Enter your name"
+                          oninput="App.updateStudentName(this.value)"
+                          class="pixel-input w-full px-3 py-2.5 text-sm font-bold" />
+                      </div>
+                      <button onclick="App.rollRandomStudentName()" class="pixel-btn bg-purple-600 text-white px-3 py-2.5 font-silk text-xs">
+                        🎲 Fun Name
+                      </button>
+                      <button onclick="GameEngine.joinGame(document.getElementById('join-code-input').value)"
+                        class="pixel-btn bg-emerald-500 text-[#090814] font-pixel text-xs px-5 py-3 font-bold">
+                        JOIN ▶
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Student Avatar Preview Card -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                  <div class="pixel-box bg-[#14112c] p-6 w-full max-w-sm text-center space-y-4">
+                    <div class="font-silk text-xs text-pink-400">YOUR 32-BIT HERO</div>
+                    <div class="w-32 h-32 mx-auto pixel-box-sm bg-[#231e4a] flex items-center justify-center">
+                      <img src="${sp.avatarUrl}" alt="Player Avatar" class="w-28 h-28 pixelated animate-pixel-bounce" />
+                    </div>
+                    <div class="font-display font-bold text-xl text-white truncate">${escapeHtml(sp.name)}</div>
+                    <div class="flex flex-wrap justify-center gap-2">
+                      <button onclick="App.navigate('avatar')" class="pixel-btn bg-pink-600 text-white px-4 py-2 font-silk text-xs">
+                        🎨 Customize Avatar
+                      </button>
+                      <button onclick="App.requestTeacherAccess('studio')" class="pixel-btn bg-emerald-600 text-white px-4 py-2 font-silk text-xs">
+                        🏫 Teacher Mode
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Featured Playable Question Sets -->
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-pixel text-sm sm:text-base text-yellow-400">⚡ READY-TO-PLAY QUESTS</h2>
+                <button onclick="App.requestTeacherAccess('studio')" class="pixel-btn bg-blue-600 text-white px-3 py-1.5 font-silk text-xs">
+                  + Create / Edit Sets
+                </button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${State.questionSets.map((set) => `
+                  <div class="pixel-box bg-[#1d1a3b] p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 bg-[#2b2659] text-sky-300 font-silk text-[10px] rounded">${escapeHtml(set.subject || 'General')}</span>
+                        <span class="px-2 py-0.5 bg-amber-400/20 text-yellow-300 font-silk text-[10px] rounded">⏱ ${set.defaultTimer || 10}s • ${set.questions.length} Qs</span>
+                      </div>
+                      <h3 class="font-display font-bold text-lg text-white">${escapeHtml(set.title)}</h3>
+                      <p class="text-xs text-slate-300">${escapeHtml(set.description || 'Classroom arcade quiz set.')}</p>
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t-2 border-[#2d2859]">
+                      <button onclick="GameEngine.startSoloPlay(State.questionSets.find(s=>s.id==='${escapeHtml(set.id)}'))"
+                        class="pixel-btn flex-1 bg-blue-600 text-white py-2 font-silk text-xs">
+                        🎮 Solo Play
+                      </button>
+                      <button onclick="App.hostSetFromHome('${escapeHtml(set.id)}')"
+                        class="pixel-btn flex-1 bg-emerald-500 text-[#090814] font-bold py-2 font-silk text-xs">
+                        📡 Host Live
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      hostSetFromHome(setId) {
+        if (!State.teacherUnlocked) {
+          this.openAuthModal('studio');
+          showToast('Unlock Teacher Mode (password: Rocky) to host live games!', 'warn');
+          return;
+        }
+        const set = State.questionSets.find((s) => s.id === setId);
+        if (set) GameEngine.hostGame(set);
+      },
+
+      updateStudentName(val) {
+        State.studentProfile.name = val;
+        State.saveStudent();
+      },
+
+      updateStudentEmail(val) {
+        State.studentProfile.schoolEmail = val;
+        State.saveStudent();
+      },
+
+      rollRandomStudentName() {
+        SoundFX.play('click');
+        State.studentProfile.name = NameGen.generate();
+        State.saveStudent();
+        this.render();
+      },
+
+      /* ---------- AVATAR CREATOR VIEW ---------- */
+      viewAvatar() {
+        const cfg = State.studentProfile.avatarCfg;
+        return `
+          <div class="max-w-4xl mx-auto pixel-box bg-[#1d1a3b] p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#322d63] pb-4">
+              <div>
+                <h1 class="font-pixel text-lg sm:text-2xl text-pink-400">👾 32-BIT AVATAR CREATOR</h1>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Craft your pixel hero before entering the BonQuiz arena!</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="App.randomizeAvatar()" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-3 py-2 font-silk text-xs">🎲 Randomize</button>
+                <button onclick="App.navigate('home')" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">✅ Save & Play</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+              <!-- Live Canvas Preview -->
+              <div class="md:col-span-5 flex flex-col items-center pixel-box-sm bg-[#121026] p-6 space-y-4">
+                <canvas id="avatar-editor-canvas" width="224" height="224" class="pixelated bg-[#231e4a] pixel-box-sm"></canvas>
+                <div class="w-full space-y-1">
+                  <label class="block font-silk text-[11px] text-sky-300">HERO NAME</label>
+                  <input type="text" value="${escapeHtml(State.studentProfile.name)}" oninput="App.updateStudentName(this.value)"
+                    class="pixel-input w-full px-3 py-2 text-sm text-center font-bold" />
+                </div>
+              </div>
+
+              <!-- Customization Controls -->
+              <div class="md:col-span-7 space-y-4">
+                <!-- Skin Tone -->
+                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
+                  <div class="font-silk text-xs text-yellow-300">SKIN / PIXEL TONE</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${AvatarEngine.skins.map((col, idx) => `
+                      <button onclick="App.setAvatarProp('skin', ${idx})"
+                        style="background:${col}"
+                        class="w-8 h-8 rounded border-2 ${cfg.skin === idx ? 'border-yellow-300 scale-110 ring-2 ring-white' : 'border-[#090814]'}"></button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Hair / Hat Style -->
+                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
+                  <div class="font-silk text-xs text-yellow-300">HAIR & HAT STYLE</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${AvatarEngine.hats.map((label, idx) => `
+                      <button onclick="App.setAvatarProp('hat', ${idx})"
+                        class="pixel-btn px-2.5 py-1.5 font-silk text-[11px] ${cfg.hat === idx ? 'bg-pink-600 text-white' : 'bg-[#171433] text-slate-300'}">${label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Hair / Hat Color -->
+                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
+                  <div class="font-silk text-xs text-yellow-300">HAIR / HAT COLOR</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${AvatarEngine.hairColors.map((col, idx) => `
+                      <button onclick="App.setAvatarProp('hairColor', ${idx})"
+                        style="background:${col}"
+                        class="w-8 h-8 rounded border-2 ${cfg.hairColor === idx ? 'border-yellow-300 scale-110 ring-2 ring-white' : 'border-[#090814]'}"></button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Expression -->
+                <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
+                  <div class="font-silk text-xs text-yellow-300">EXPRESSION</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${AvatarEngine.expressions.map((label, idx) => `
+                      <button onclick="App.setAvatarProp('expression', ${idx})"
+                        class="pixel-btn px-2.5 py-1.5 font-silk text-[11px] ${cfg.expression === idx ? 'bg-blue-600 text-white' : 'bg-[#171433] text-slate-300'}">${label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Shirt Color & Accessories -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
+                    <div class="font-silk text-xs text-yellow-300">SHIRT COLOR</div>
+                    <div class="flex flex-wrap gap-2">
+                      ${AvatarEngine.shirtColors.map((col, idx) => `
+                        <button onclick="App.setAvatarProp('shirtColor', ${idx})"
+                          style="background:${col}"
+                          class="w-7 h-7 rounded border-2 ${cfg.shirtColor === idx ? 'border-yellow-300 scale-110 ring-2 ring-white' : 'border-[#090814]'}"></button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="pixel-box-sm bg-[#26224d] p-3.5 space-y-2">
+                    <div class="font-silk text-xs text-yellow-300">ACCESSORY</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${AvatarEngine.accessories.map((label, idx) => `
+                        <button onclick="App.setAvatarProp('accessory', ${idx})"
+                          class="pixel-btn px-2 py-1 font-silk text-[10px] ${cfg.accessory === idx ? 'bg-emerald-500 text-[#090814] font-bold' : 'bg-[#171433] text-slate-300'}">${label}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      setAvatarProp(prop, value) {
+        SoundFX.play('click');
+        State.studentProfile.avatarCfg[prop] = value;
+        State.studentProfile.avatarUrl = AvatarEngine.toDataURL(State.studentProfile.avatarCfg);
+        State.saveStudent();
+        this.render();
+      },
+
+      randomizeAvatar() {
+        SoundFX.play('join');
+        State.studentProfile.avatarCfg = AvatarEngine.randomConfig();
+        State.studentProfile.avatarUrl = AvatarEngine.toDataURL(State.studentProfile.avatarCfg);
+        State.saveStudent();
+        this.render();
+      },
+
+      /* ---------- TEACHER STUDIO VIEW ---------- */
+      viewStudio() {
+        if (!State.teacherUnlocked) {
+          return `
+            <div class="max-w-lg mx-auto pixel-box bg-[#1d1a3b] p-8 text-center space-y-4">
+              <div class="text-5xl">🔒</div>
+              <h1 class="font-pixel text-lg text-yellow-400">TEACHER MODE LOCKED</h1>
+              <p class="text-sm text-slate-300">Please unlock Teacher Mode with the teacher password to access the Question Builder.</p>
+              <button onclick="App.openAuthModal('studio')" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-5 py-2.5 font-silk text-xs">🔓 Enter Password</button>
+            </div>
+          `;
+        }
+
+        const activeSet = State.questionSets.find((s) => s.id === State.activeSetId) || State.questionSets[0];
+        if (!activeSet) return '';
+        State.activeSetId = activeSet.id;
+        if (State.editingQuestionIdx >= activeSet.questions.length) {
+          State.editingQuestionIdx = Math.max(0, activeSet.questions.length - 1);
+        }
+        const q = activeSet.questions[State.editingQuestionIdx];
+
+        return `
+          <div class="space-y-6">
+            <!-- Studio Header Bar -->
+            <div class="pixel-box bg-[#1d1a3b] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-silk text-xs text-emerald-400">🏫 TEACHER STUDIO • UNLOCKED</div>
+                <h1 class="font-pixel text-base sm:text-xl text-yellow-400 mt-1">QUESTION SET BUILDER</h1>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="App.createNewSet()" class="pixel-btn bg-blue-600 text-white px-3 py-2 font-silk text-xs">+ New Set</button>
+                <button onclick="App.openGeminiModal()" class="pixel-btn bg-gradient-to-r from-pink-600 to-purple-600 text-white px-3 py-2 font-silk text-xs">✨ Gemini AI Builder</button>
+                <button onclick="GitHubVault.pushSet(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-purple-700 text-white px-3 py-2 font-silk text-xs">🐙 Save to GitHub</button>
+                <button onclick="GameEngine.startSoloPlay(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-3 py-2 font-silk text-xs">▶ Solo Test</button>
+                <button onclick="GameEngine.hostGame(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">📡 Host Live</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Left Sidebar: Sets & Questions List -->
+              <div class="lg:col-span-4 space-y-4">
+                <!-- Set Selector -->
+                <div class="pixel-box bg-[#1d1a3b] p-4 space-y-3">
+                  <div class="font-silk text-xs text-yellow-300">📚 YOUR QUESTION SETS (${State.questionSets.length})</div>
+                  <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    ${State.questionSets.map((s) => `
+                      <div onclick="App.selectSet('${escapeHtml(s.id)}')"
+                        class="pixel-box-sm p-2.5 cursor-pointer flex items-center justify-between gap-2 ${s.id === activeSet.id ? 'bg-blue-600 text-white' : 'bg-[#26224d] text-slate-200 hover:bg-[#312b63]'}">
+                        <div class="truncate">
+                          <div class="font-bold text-xs truncate">${escapeHtml(s.title)}</div>
+                          <div class="text-[10px] opacity-80">${s.questions.length} Qs • ⏱ ${s.defaultTimer || 10}s</div>
+                        </div>
+                        <button onclick="event.stopPropagation(); App.deleteSet('${escapeHtml(s.id)}')" title="Delete Set"
+                          class="pixel-btn bg-rose-600 text-white px-2 py-0.5 font-silk text-[10px]">🗑</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Set Settings & Default Timer -->
+                <div class="pixel-box bg-[#1d1a3b] p-4 space-y-3">
+                  <div class="font-silk text-xs text-sky-300">⚙️ SET SETTINGS & DEFAULT TIMER</div>
+                  <div>
+                    <label class="block text-[10px] font-silk text-slate-400 mb-1">SET TITLE</label>
+                    <input type="text" value="${escapeHtml(activeSet.title)}"
+                      oninput="App.updateActiveSetField('title', this.value)"
+                      class="pixel-input w-full px-2.5 py-2 text-xs font-bold" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[10px] font-silk text-slate-400 mb-1">SUBJECT</label>
+                      <input type="text" value="${escapeHtml(activeSet.subject || '')}"
+                        oninput="App.updateActiveSetField('subject', this.value)"
+                        class="pixel-input w-full px-2.5 py-1.5 text-xs" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-silk text-slate-400 mb-1">DEFAULT TIMER (SEC)</label>
+                      <div class="flex gap-1">
+                        <input id="set-default-timer-input" type="number" min="5" max="120" value="${activeSet.defaultTimer || 10}"
+                          onchange="App.updateSetDefaultTimer(this.value)"
+                          class="pixel-input w-full px-2 py-1.5 text-xs font-bold text-yellow-300" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${[5, 10, 15, 20, 30, 60].map((sec) => `
+                      <button onclick="App.updateSetDefaultTimer(${sec})"
+                        class="pixel-btn px-2 py-1 font-silk text-[10px] ${(activeSet.defaultTimer || 10) === sec ? 'bg-yellow-400 text-[#090814] font-bold' : 'bg-[#26224d] text-slate-300'}">${sec}s</button>
+                    `).join('')}
+                    <button onclick="App.applyDefaultTimerToAll()" class="pixel-btn bg-emerald-600 text-white px-2 py-1 font-silk text-[10px]">Apply to All Qs</button>
+                  </div>
+                </div>
+
+                <!-- Questions List -->
+                <div class="pixel-box bg-[#1d1a3b] p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-silk text-xs text-yellow-300">❓ QUESTIONS (${activeSet.questions.length})</span>
+                    <button onclick="App.addQuestion()" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-2.5 py-1 font-silk text-[10px]">+ Add Q</button>
+                  </div>
+                  <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                    ${activeSet.questions.map((item, idx) => `
+                      <div onclick="App.selectQuestion(${idx})"
+                        class="pixel-box-sm p-2 cursor-pointer flex items-center justify-between gap-2 ${idx === State.editingQuestionIdx ? 'bg-pink-600 text-white' : 'bg-[#26224d] text-slate-200 hover:bg-[#312b63]'}">
+                        <span class="text-xs truncate"><b>Q${idx + 1}.</b> ${escapeHtml(item.text || 'Untitled')}</span>
+                        <span class="font-silk text-[10px] shrink-0 opacity-85">${item.timeLimit || 10}s</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Panel: Active Question Editor -->
+              <div class="lg:col-span-8">
+                ${q ? `
+                  <div class="pixel-box bg-[#1d1a3b] p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#322d63] pb-3">
+                      <h2 class="font-silk text-sm sm:text-base text-yellow-400">EDITING QUESTION ${State.editingQuestionIdx + 1} OF ${activeSet.questions.length}</h2>
+                      <div class="flex gap-2">
+                        <button onclick="App.duplicateQuestion()" class="pixel-btn bg-blue-600 text-white px-2.5 py-1 font-silk text-[10px]">📋 Duplicate</button>
+                        <button onclick="App.deleteQuestion()" class="pixel-btn bg-rose-600 text-white px-2.5 py-1 font-silk text-[10px]">🗑 Delete Q</button>
+                      </div>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <div>
+                      <label class="block font-silk text-xs text-sky-300 mb-1.5">QUESTION PROMPT</label>
+                      <textarea rows="2" oninput="App.updateQuestionField('text', this.value)"
+                        class="pixel-input w-full px-3 py-2.5 text-sm font-bold">${escapeHtml(q.text)}</textarea>
+                    </div>
+
+                    <!-- Timer, Points & Media Type -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label class="block font-silk text-[11px] text-slate-300 mb-1">⏱ TIME LIMIT (SEC)</label>
+                        <input type="number" min="5" max="120" value="${q.timeLimit || activeSet.defaultTimer || 10}"
+                          onchange="App.updateQuestionField('timeLimit', Math.max(5, parseInt(this.value,10) || 10))"
+                          class="pixel-input w-full px-3 py-2 text-sm font-bold text-yellow-300" />
+                      </div>
+                      <div>
+                        <label class="block font-silk text-[11px] text-slate-300 mb-1">⭐ BASE POINTS</label>
+                        <input type="number" step="100" min="100" max="5000" value="${q.points || 1000}"
+                          onchange="App.updateQuestionField('points', parseInt(this.value,10) || 1000)"
+                          class="pixel-input w-full px-3 py-2 text-sm font-bold text-emerald-300" />
+                      </div>
+                      <div>
+                        <label class="block font-silk text-[11px] text-slate-300 mb-1">🖼️ MEDIA ATTACHMENT</label>
+                        <select onchange="App.updateQuestionField('mediaType', this.value); App.render();"
+                          class="pixel-input w-full px-3 py-2 text-sm">
+                          <option value="none" ${q.mediaType === 'none' ? 'selected' : ''}>None</option>
+                          <option value="image" ${q.mediaType === 'image' ? 'selected' : ''}>Image URL</option>
+                          <option value="audio" ${q.mediaType === 'audio' ? 'selected' : ''}>Audio URL (MP3/WAV)</option>
+                          <option value="video" ${q.mediaType === 'video' ? 'selected' : ''}>Video (YouTube / MP4)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    ${q.mediaType && q.mediaType !== 'none' ? `
+                      <div class="pixel-box-sm bg-[#121026] p-3.5 space-y-2">
+                        <label class="block font-silk text-[11px] text-pink-300">MEDIA URL (${q.mediaType.toUpperCase()})</label>
+                        <input type="url" value="${escapeHtml(q.mediaUrl || '')}" placeholder="https://..."
+                          onchange="App.updateQuestionField('mediaUrl', this.value); App.render();"
+                          class="pixel-input w-full px-3 py-2 text-xs" />
+                        ${renderQuestionMedia(q)}
+                      </div>
+                    ` : ''}
+
+                    <!-- Answer Choices -->
+                    <div class="space-y-2.5">
+                      <div class="font-silk text-xs text-yellow-300">ANSWER CHOICES (CLICK RADIO TO MARK CORRECT)</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${['A', 'B', 'C', 'D'].map((letter, idx) => {
+                          const optColors = ['border-rose-500', 'border-blue-500', 'border-amber-400', 'border-emerald-500'];
+                          const isCorrect = q.correctIndex === idx;
+                          return `
+                            <div class="pixel-box-sm bg-[#26224d] p-3 border-l-8 ${optColors[idx]} space-y-2">
+                              <div class="flex items-center justify-between">
+                                <span class="font-silk text-xs text-slate-300">OPTION ${letter}</span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer font-silk text-[11px] ${isCorrect ? 'text-emerald-400' : 'text-slate-400'}">
+                                  <input type="radio" name="correct-opt" ${isCorrect ? 'checked' : ''}
+                                    onchange="App.updateQuestionField('correctIndex', ${idx}); App.render();" />
+                                  ${isCorrect ? '✅ CORRECT' : 'Mark Correct'}
+                                </label>
+                              </div>
+                              <input type="text" value="${escapeHtml(q.options[idx] || '')}"
+                                oninput="App.updateQuestionOption(${idx}, this.value)"
+                                class="pixel-input w-full px-2.5 py-2 text-sm" />
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+
+                    <!-- Explanation -->
+                    <div>
+                      <label class="block font-silk text-[11px] text-slate-300 mb-1">💡 EXPLANATION (SHOWN AFTER REVEAL)</label>
+                      <input type="text" value="${escapeHtml(q.explanation || '')}"
+                        oninput="App.updateQuestionField('explanation', this.value)"
+                        placeholder="Optional fun fact or explanation..."
+                        class="pixel-input w-full px-3 py-2 text-xs" />
+                    </div>
+                  </div>
+                ` : `
+                  <div class="pixel-box bg-[#1d1a3b] p-8 text-center space-y-3">
+                    <p class="text-slate-300 text-sm">No questions in this set yet.</p>
+                    <button onclick="App.addQuestion()" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">+ Add First Question</button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      selectSet(id) {
+        SoundFX.play('click');
+        State.activeSetId = id;
+        State.editingQuestionIdx = 0;
+        this.render();
+      },
+
+      createNewSet() {
+        SoundFX.play('join');
+        const newSet = {
+          id: 'set-' + Date.now(),
+          title: '✨ New BonQuiz Set',
+          subject: 'General',
+          grade: 'Grades 5-8',
+          defaultTimer: 10,
+          description: 'Custom teacher-created classroom quiz.',
+          updatedAt: Date.now(),
+          questions: [
+            {
+              id: 'q-' + Date.now(),
+              text: 'Enter your first question here!',
+              options: ['Choice A', 'Choice B', 'Choice C', 'Choice D'],
+              correctIndex: 0,
+              timeLimit: 10,
+              points: 1000,
+              mediaType: 'none',
+              mediaUrl: '',
+              explanation: ''
+            }
+          ]
+        };
+        State.questionSets.unshift(newSet);
+        State.activeSetId = newSet.id;
+        State.editingQuestionIdx = 0;
+        State.saveSets();
+        this.render();
+      },
+
+      deleteSet(id) {
+        if (State.questionSets.length <= 1) {
+          showToast('Keep at least 1 question set!', 'warn');
+          return;
+        }
+        State.questionSets = State.questionSets.filter((s) => s.id !== id);
+        if (State.activeSetId === id) {
+          State.activeSetId = State.questionSets[0].id;
+          State.editingQuestionIdx = 0;
+        }
+        State.saveSets();
+        SoundFX.play('click');
+        this.render();
+      },
+
+      updateActiveSetField(field, value) {
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        if (!s) return;
+        s[field] = value;
+        s.updatedAt = Date.now();
+        State.saveSets();
+      },
+
+      updateSetDefaultTimer(val) {
+        const sec = Math.max(5, Math.min(120, parseInt(val, 10) || 10));
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        if (!s) return;
+        s.defaultTimer = sec;
+        State.saveSets();
+        SoundFX.play('click');
+        showToast(`Default timer set to ${sec}s for new questions.`, 'info');
+        this.render();
+      },
+
+      applyDefaultTimerToAll() {
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        if (!s) return;
+        const sec = s.defaultTimer || 10;
+        s.questions.forEach((q) => { q.timeLimit = sec; });
+        State.saveSets();
+        SoundFX.play('correct');
+        showToast(`Applied ${sec}s timer to all ${s.questions.length} questions!`, 'success');
+        this.render();
+      },
+
+      selectQuestion(idx) {
+        SoundFX.play('click');
+        State.editingQuestionIdx = idx;
+        this.render();
+      },
+
+      addQuestion() {
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        if (!s) return;
+        s.questions.push({
+          id: 'q-' + Date.now(),
+          text: 'New Question',
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctIndex: 0,
+          timeLimit: s.defaultTimer || 10,
+          points: 1000,
+          mediaType: 'none',
+          mediaUrl: '',
+          explanation: ''
+        });
+        State.editingQuestionIdx = s.questions.length - 1;
+        State.saveSets();
+        SoundFX.play('join');
+        this.render();
+      },
+
+      duplicateQuestion() {
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        if (!s || !s.questions[State.editingQuestionIdx]) return;
+        const clone = JSON.parse(JSON.stringify(s.questions[State.editingQuestionIdx]));
+        clone.id = 'q-' + Date.now();
+        s.questions.splice(State.editingQuestionIdx + 1, 0, clone);
+        State.editingQuestionIdx++;
+        State.saveSets();
+        SoundFX.play('click');
+        this.render();
+      },
+
+      deleteQuestion() {
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        if (!s || s.questions.length <= 1) {
+          showToast('A set must have at least 1 question!', 'warn');
+          return;
+        }
+        s.questions.splice(State.editingQuestionIdx, 1);
+        State.editingQuestionIdx = Math.max(0, State.editingQuestionIdx - 1);
+        State.saveSets();
+        SoundFX.play('click');
+        this.render();
+      },
+
+      updateQuestionField(field, value) {
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        const q = s?.questions[State.editingQuestionIdx];
+        if (!q) return;
+        q[field] = value;
+        State.saveSets();
+      },
+
+      updateQuestionOption(optIdx, value) {
+        const s = State.questionSets.find((x) => x.id === State.activeSetId);
+        const q = s?.questions[State.editingQuestionIdx];
+        if (!q) return;
+        q.options[optIdx] = value;
+        State.saveSets();
+      },
+
+      openGeminiModal() {
+        SoundFX.play('click');
+        openModal(
+          '✨ GEMINI AI QUESTION BUILDER',
+          `
+            <div class="space-y-3">
+              <p class="text-xs text-slate-300">Generate multiple-choice questions from a topic, a linked Google Slides / Docs worksheet URL, or pasted notes. Add a Gemini API key for live AI generation, or leave blank to use the built-in instant generator.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-silk text-[10px] text-yellow-300 mb-1">TOPIC / LESSON TITLE</label>
+                  <input id="ai-topic" type="text" placeholder="e.g. Photosynthesis, Fractions" class="pixel-input w-full px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block font-silk text-[10px] text-yellow-300 mb-1">GRADE LEVEL</label>
+                  <input id="ai-grade" type="text" value="Grades 5-8" class="pixel-input w-full px-3 py-2 text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label class="block font-silk text-[10px] text-sky-300 mb-1">GOOGLE SLIDES / WORKSHEET LINK</label>
+                  <input id="ai-slides" type="url" placeholder="https://docs.google.com/presentation/d/..." class="pixel-input w-full px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block font-silk text-[10px] text-sky-300 mb-1"># OF QUESTIONS</label>
+                  <input id="ai-count" type="number" min="1" max="15" value="4" class="pixel-input w-full px-3 py-2 text-xs font-bold" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-silk text-[10px] text-sky-300 mb-1">PASTE WORKSHEET NOTES OR UPLOAD .TXT/.MD</label>
+                <textarea id="ai-notes" rows="3" placeholder="Paste lesson text or key facts here..." class="pixel-input w-full px-3 py-2 text-xs"></textarea>
+                <input type="file" accept=".txt,.md,.csv" onchange="App.readWorksheetFile(this.files[0])" class="mt-1.5 text-xs text-slate-300" />
+              </div>
+              <div>
+                <label class="block font-silk text-[10px] text-pink-300 mb-1">GEMINI API KEY (OPTIONAL — STORED LOCALLY)</label>
+                <input id="ai-key" type="password" value="${escapeHtml(State.geminiApiKey)}" placeholder="AIza..." class="pixel-input w-full px-3 py-2 text-xs" />
+              </div>
+            </div>
+          `,
+          `
+            <button onclick="closeModal()" class="pixel-btn bg-[#26224d] text-slate-300 px-4 py-2 font-silk text-xs">Cancel</button>
+            <button id="ai-gen-btn" onclick="App.runGeminiBuilder()" class="pixel-btn bg-pink-600 text-white px-4 py-2 font-silk text-xs font-bold">✨ Generate Questions</button>
+          `
+        );
+      },
+
+      readWorksheetFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const el = document.getElementById('ai-notes');
+          if (el) el.value = String(e.target.result || '').slice(0, 5000);
+          showToast(`Loaded "${file.name}" into notes!`, 'success');
+        };
+        reader.readAsText(file);
+      },
+
+      async runGeminiBuilder() {
+        const btn = document.getElementById('ai-gen-btn');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating...'; }
+        try {
+          const qs = await GeminiBuilder.generate({
+            apiKey: document.getElementById('ai-key')?.value || '',
+            topic: document.getElementById('ai-topic')?.value || '',
+            grade: document.getElementById('ai-grade')?.value || 'Grades 5-8',
+            count: Math.max(1, Math.min(15, parseInt(document.getElementById('ai-count')?.value, 10) || 4)),
+            slidesUrl: document.getElementById('ai-slides')?.value || '',
+            notesText: document.getElementById('ai-notes')?.value || ''
+          });
+          const s = State.questionSets.find((x) => x.id === State.activeSetId);
+          if (s && qs.length > 0) {
+            s.questions.push(...qs);
+            State.editingQuestionIdx = s.questions.length - qs.length;
+            State.saveSets();
+            SoundFX.play('correct');
+            showToast(`Added ${qs.length} AI-generated question(s)!`, 'success');
+            closeModal();
+            this.render();
+          }
+        } catch (err) {
+          SoundFX.play('wrong');
+          showToast(err.message || 'AI generation failed', 'error');
+          if (btn) { btn.disabled = false; btn.textContent = '✨ Generate Questions'; }
+        }
+      },
+
+      /* ---------- GITHUB VAULT VIEW ---------- */
+      viewGitHub() {
+        if (!State.teacherUnlocked) {
+          return `
+            <div class="max-w-lg mx-auto pixel-box bg-[#1d1a3b] p-8 text-center space-y-4">
+              <div class="text-5xl">🔒</div>
+              <h1 class="font-pixel text-lg text-yellow-400">GITHUB VAULT LOCKED</h1>
+              <p class="text-sm text-slate-300">Unlock Teacher Mode to sync Question Sets with GitHub.</p>
+              <button onclick="App.openAuthModal('github')" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-5 py-2.5 font-silk text-xs">🔓 Unlock</button>
+            </div>
+          `;
+        }
+        const gh = State.github;
+        const activeSet = State.questionSets.find((s) => s.id === State.activeSetId) || State.questionSets[0];
+
+        return `
+          <div class="max-w-4xl mx-auto space-y-6">
+            <div class="pixel-box bg-[#1d1a3b] p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-silk text-xs text-purple-300">🐙 CLOUD REPOSITORY SYNC</div>
+                  <h1 class="font-pixel text-lg sm:text-2xl text-yellow-400 mt-1">GITHUB QUESTION SET VAULT</h1>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="GitHubVault.exportLocalJson(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-blue-600 text-white px-3 py-2 font-silk text-xs">⬇ Export JSON</button>
+                  <label class="pixel-btn bg-amber-400 text-[#090814] font-bold px-3 py-2 font-silk text-xs cursor-pointer">
+                    ⬆ Import JSON
+                    <input type="file" accept=".json" class="hidden" onchange="GitHubVault.importLocalJson(this.files[0])" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-silk text-[11px] text-slate-300 mb-1">GITHUB USERNAME / ORG</label>
+                  <input type="text" value="${escapeHtml(gh.owner)}" oninput="App.updateGitHub('owner', this.value)" placeholder="e.g. ms-smith-class" class="pixel-input w-full px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block font-silk text-[11px] text-slate-300 mb-1">REPOSITORY NAME</label>
+                  <input type="text" value="${escapeHtml(gh.repo)}" oninput="App.updateGitHub('repo', this.value)" placeholder="e.g. bonquiz-sets" class="pixel-input w-full px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block font-silk text-[11px] text-slate-300 mb-1">BRANCH</label>
+                  <input type="text" value="${escapeHtml(gh.branch || 'main')}" oninput="App.updateGitHub('branch', this.value)" class="pixel-input w-full px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block font-silk text-[11px] text-slate-300 mb-1">FOLDER PATH</label>
+                  <input type="text" value="${escapeHtml(gh.folder || 'bonquiz-sets')}" oninput="App.updateGitHub('folder', this.value)" class="pixel-input w-full px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-silk text-[11px] text-pink-300 mb-1">PERSONAL ACCESS TOKEN (CONTENTS: READ & WRITE)</label>
+                <input type="password" value="${escapeHtml(gh.token)}" oninput="App.updateGitHub('token', this.value)" placeholder="ghp_..." class="pixel-input w-full px-3 py-2 text-sm" />
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="GitHubVault.pushSet(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">
+                  🚀 Push Active Set (${escapeHtml(activeSet?.title || 'None')})
+                </button>
+                <button onclick="GitHubVault.listSets()" class="pixel-btn bg-purple-600 text-white px-4 py-2.5 font-silk text-xs">
+                  🔄 Fetch Sets from GitHub
+                </button>
+              </div>
+            </div>
+
+            <!-- Remote Files List -->
+            <div class="pixel-box bg-[#1d1a3b] p-5 space-y-3">
+              <div class="font-silk text-xs text-sky-300">📂 REMOTE .JSON SETS IN REPOSITORY (${State.githubFiles.length})</div>
+              ${State.githubFiles.length === 0 ? `
+                <div class="text-xs text-slate-400 py-4 text-center">Click "Fetch Sets from GitHub" to browse saved question sets in your repository.</div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${State.githubFiles.map((f) => `
+                    <div class="pixel-box-sm bg-[#26224d] p-3 flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold truncate">${escapeHtml(f.name)}</span>
+                      <button onclick="GitHubVault.pullFile('${escapeHtml(f.download_url)}', '${escapeHtml(f.name)}')"
+                        class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-2.5 py-1 font-silk text-[10px]">⬇ Pull</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      updateGitHub(field, value) {
+        State.github[field] = value;
+        State.saveGitHub();
+      },
+
+      /* ---------- HOST LOBBY VIEW (WITH LIVE STUDENT NAME MODE CONTROL) ---------- */
+      viewHostLobby() {
+        const g = State.liveGame.data;
+        const players = State.liveGame.players;
+        if (!g) return '';
+        const isPregen = !!g.options?.pregenOnly;
+        return `
+          <div class="max-w-4xl mx-auto space-y-6">
+            <div class="pixel-box bg-gradient-to-br from-[#1d1a3b] to-[#261c4d] p-6 sm:p-8 text-center space-y-5">
+              <div class="font-silk text-xs text-sky-300">LIVE GAME LOBBY • ${escapeHtml(g.title)}</div>
+              <div class="inline-flex flex-col items-center pixel-box-sm bg-[#121026] px-8 py-4">
+                <span class="font-silk text-xs text-slate-400 mb-1">JOIN WITH GAME CODE</span>
+                <button onclick="App.copyGameCode('${State.liveGame.code}')" class="font-pixel text-3xl sm:text-5xl text-yellow-400 tracking-widest hover:scale-105 transition-transform">
+                  ${State.liveGame.code}
+                </button>
+                <span class="text-[11px] text-slate-400 mt-1">Click code to copy • Open a new tab to test joining!</span>
+              </div>
+
+              <!-- Teacher Student Name Mode Control (Available Once Game Code is Shared) -->
+              <div class="max-w-xl mx-auto pixel-box-sm bg-[#121026] p-4 space-y-2.5">
+                <div class="font-silk text-xs text-yellow-300">🏷️ STUDENT NAME SETTING (LIVE LOBBY CONTROL)</div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button onclick="GameEngine.setHostNameMode(false)"
+                    class="pixel-btn flex-1 py-2.5 px-3 font-silk text-xs ${!isPregen ? 'bg-blue-600 text-white ring-2 ring-yellow-300' : 'bg-[#26224d] text-slate-300'}">
+                    ✏️ Play as Own Name
+                  </button>
+                  <button onclick="GameEngine.setHostNameMode(true)"
+                    class="pixel-btn flex-1 py-2.5 px-3 font-silk text-xs ${isPregen ? 'bg-purple-600 text-white ring-2 ring-yellow-300' : 'bg-[#26224d] text-slate-300'}">
+                    🎲 Play as Pregenerated Name
+                  </button>
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  Applies immediately to all students in the lobby & new joiners. You can also toggle individual students below.
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="App.startHostGameWithIntro()"
+                  class="pixel-btn bg-emerald-500 text-[#090814] font-pixel text-xs sm:text-sm px-6 py-3.5 font-bold">
+                  ▶ START BONQUIZ
+                </button>
+                <button onclick="GameEngine.addBotToHostLobby()" class="pixel-btn bg-blue-600 text-white px-4 py-3.5 font-silk text-xs">
+                  🤖 + Add Test Bot
+                </button>
+                <button onclick="App.navigate('studio')" class="pixel-btn bg-rose-600 text-white px-4 py-3.5 font-silk text-xs">
+                  ✖ End Lobby
+                </button>
+              </div>
+            </div>
+
+            <div class="pixel-box bg-[#1d1a3b] p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="font-silk text-sm text-yellow-300">👾 PLAYERS IN LOBBY (${players.length})</h2>
+                <span class="font-silk text-xs ${isPregen ? 'text-purple-300' : 'text-sky-300'}">
+                  ${isPregen ? '🎲 Default: Pregenerated Names' : '✏️ Default: Own Student Names'}
+                </span>
+              </div>
+              ${players.length === 0 ? `
+                <div class="text-center py-8 text-slate-400 font-silk text-xs">
+                  Waiting for students to enter code ${State.liveGame.code}... (or click "+ Add Test Bot")
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  ${players.map((p) => `
+                    <div class="pixel-box-sm bg-[#26224d] p-3 flex flex-col items-center text-center gap-1.5">
+                      <img src="${p.avatarUrl}" class="w-12 h-12 pixelated animate-pixel-bounce" />
+                      <div class="font-bold text-xs text-white truncate w-full">${escapeHtml(p.name)}</div>
+                      <div class="flex items-center justify-center gap-1 w-full pt-1">
+                        <button onclick="GameEngine.togglePlayerNameMode('${escapeHtml(p.uid)}')"
+                          title="Switch between Own Name and Pregenerated Name"
+                          class="pixel-btn px-2 py-1 font-silk text-[10px] ${p.usePregen ? 'bg-purple-600 text-white' : 'bg-blue-600 text-white'}">
+                          ${p.usePregen ? '🎲 Pregen' : '✏️ Own'}
+                        </button>
+                        ${p.usePregen ? `
+                          <button onclick="GameEngine.rerollPlayerPregenName('${escapeHtml(p.uid)}')"
+                            title="Re-roll Pregenerated Name"
+                            class="pixel-btn bg-amber-400 text-[#090814] px-2 py-1 font-silk text-[10px]">
+                            🔄
+                          </button>` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- HOST LIVE GAME VIEW ---------- */
+      viewHostGame() {
+        const g = State.liveGame.data;
+        if (!g) return '';
+        if (g.status === 'finished') {
+          return this.viewVictoryScreen(State.liveGame.players, false);
+        }
+
+        const q = g.questions[g.currentIndex];
+        const isFinal = g.currentIndex === g.questions.length - 1 && g.questions.length > 1;
+        const answeredCount = State.liveGame.players.filter((p) => p.lastAnsweredQ === g.currentIndex).length;
+        const btnColors = ['bg-rose-600', 'bg-blue-600', 'bg-amber-500 text-[#090814]', 'bg-emerald-600'];
+        const letters = ['▲ A', '◆ B', '● C', '■ D'];
+
+        return `
+          <div class="max-w-5xl mx-auto space-y-5">
+            <!-- Top Status Bar -->
+            <div class="pixel-box bg-[#1d1a3b] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 pixel-box-sm bg-[#26224d] font-silk text-xs text-yellow-300">
+                  Q ${g.currentIndex + 1} / ${g.questions.length}
+                </span>
+                ${isFinal ? `<span class="px-2.5 py-1 bg-rose-600 text-white font-pixel text-[10px] rounded">2X BOSS</span>` : ''}
+                <span class="font-silk text-xs text-sky-300">Answered: ${answeredCount} / ${State.liveGame.players.length}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="font-pixel text-lg text-yellow-400">⏱ <span id="live-timer-value">${State.liveGame.timeLeft}s</span></div>
+                ${g.status === 'question' ? `
+                  <button onclick="GameEngine.revealHostAnswer()" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-4 py-2 font-silk text-xs">Reveal Answer</button>
+                ` : `
+                  <button onclick="GameEngine.nextHostStep()" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">
+                    ${g.currentIndex + 1 >= g.questions.length ? '🏆 Show Podium' : 'Next Question ▶'}
+                  </button>
+                `}
+              </div>
+            </div>
+
+            <!-- Timer Progress Bar -->
+            <div class="w-full h-3 bg-[#090814] rounded overflow-hidden border-2 border-[#090814]">
+              <div id="live-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-1000" style="width:100%"></div>
+            </div>
+
+            <!-- Question Display -->
+            <div class="pixel-box bg-[#1d1a3b] p-6 sm:p-8 text-center space-y-4">
+              <h2 class="font-display font-bold text-xl sm:text-3xl text-white">${escapeHtml(q.text)}</h2>
+              ${renderQuestionMedia(q)}
+              ${g.status === 'reveal' && q.explanation ? `
+                <div class="pixel-box-sm bg-emerald-900/50 border-emerald-400 p-3 text-sm text-emerald-200">
+                  💡 ${escapeHtml(q.explanation)}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Options Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${q.options.map((opt, idx) => {
+                const isCorrect = idx === q.correctIndex;
+                const dim = g.status === 'reveal' && !isCorrect ? 'opacity-35' : '';
+                const ring = g.status === 'reveal' && isCorrect ? 'ring-4 ring-yellow-300 scale-[1.02]' : '';
+                return `
+                  <div class="pixel-box p-4 sm:p-5 flex items-center justify-between gap-3 ${btnColors[idx]} ${dim} ${ring}">
+                    <span class="font-pixel text-xs sm:text-sm opacity-90">${letters[idx]}</span>
+                    <span class="font-display font-bold text-base sm:text-xl flex-1 text-left">${escapeHtml(opt)}</span>
+                    ${g.status === 'reveal' && isCorrect ? '<span class="text-2xl">✅</span>' : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- STUDENT LOBBY VIEW ---------- */
+      viewStudentLobby() {
+        const g = State.liveGame.data;
+        const me = State.liveGame.players.find((p) => p.uid === State.studentProfile.uid);
+        const displayName = me?.name || State.studentProfile.name;
+        const usingPregen = me ? !!me.usePregen : !!g?.options?.pregenOnly;
+        return `
+          <div class="max-w-xl mx-auto pixel-box bg-[#1d1a3b] p-8 text-center space-y-5">
+            <div class="font-silk text-xs text-sky-300">CONNECTED TO ROOM ${State.liveGame.code}</div>
+            <img src="${State.studentProfile.avatarUrl}" class="w-28 h-28 pixelated animate-pixel-bounce mx-auto" />
+            <h1 class="font-pixel text-lg sm:text-2xl text-yellow-400">YOU'RE IN!</h1>
+            <div class="space-y-1.5">
+              <p class="font-display font-bold text-xl text-white">${escapeHtml(displayName)}</p>
+              <div class="inline-block px-3 py-1 rounded font-silk text-[11px] ${usingPregen ? 'bg-purple-700/70 text-purple-200' : 'bg-blue-700/70 text-sky-200'}">
+                ${usingPregen ? '🎲 Playing with Pregenerated Name (Set by Teacher)' : '✏️ Playing with Own Student Name'}
+              </div>
+            </div>
+            <div class="pixel-box-sm bg-[#121026] p-4 font-silk text-xs text-emerald-300 animate-pulse">
+              ⏳ Waiting for the teacher to start "${escapeHtml(g?.title || 'BonQuiz')}"...
+            </div>
+            <button onclick="App.navigate('home')" class="pixel-btn bg-rose-600 text-white px-4 py-2 font-silk text-xs">Leave Room</button>
+          </div>
+        `;
+      },
+
+      /* ---------- STUDENT LIVE GAME VIEW ---------- */
+      viewStudentGame() {
+        const g = State.liveGame.data;
+        if (!g) return '';
+        if (g.status === 'finished') {
+          return this.viewVictoryScreen(State.liveGame.players, false);
+        }
+        const q = g.questions[g.currentIndex];
+        const me = State.liveGame.players.find((p) => p.uid === State.studentProfile.uid);
+        const btnColors = ['bg-rose-600 text-white', 'bg-blue-600 text-white', 'bg-amber-400 text-[#090814]', 'bg-emerald-500 text-[#090814]'];
+        const letters = ['▲ A', '◆ B', '● C', '■ D'];
+
+        return `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <div class="pixel-box bg-[#1d1a3b] p-4 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <img src="${State.studentProfile.avatarUrl}" class="w-10 h-10 pixelated" />
+                <div>
+                  <div class="font-bold text-sm text-white">${escapeHtml(me?.name || State.studentProfile.name)}</div>
+                  <div class="font-silk text-[11px] text-yellow-300">${(me?.score || 0).toLocaleString()} PTS ${me?.streak >= 2 ? `🔥${me.streak}x` : ''}</div>
+                </div>
+              </div>
+              <div class="font-pixel text-base text-yellow-400">⏱ <span id="live-timer-value">${State.liveGame.timeLeft}s</span></div>
+            </div>
+
+            <div class="pixel-box bg-[#1d1a3b] p-6 text-center space-y-3">
+              <div class="font-silk text-xs text-sky-300">QUESTION ${g.currentIndex + 1} / ${g.questions.length}</div>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-white">${escapeHtml(q.text)}</h2>
+              ${renderQuestionMedia(q)}
+            </div>
+
+            ${g.status === 'reveal' ? `
+              <div class="pixel-box p-6 text-center space-y-2 ${State.liveGame.lastResult === 'correct' ? 'bg-emerald-700' : 'bg-rose-700'}">
+                <div class="font-pixel text-xl text-yellow-300">${State.liveGame.lastResult === 'correct' ? '🎉 CORRECT!' : '💥 NOT QUITE!'}</div>
+                <div class="text-sm text-white">Correct Answer: <b>${escapeHtml(q.options[q.correctIndex])}</b></div>
+                ${q.explanation ? `<div class="text-xs text-slate-200 mt-1">💡 ${escapeHtml(q.explanation)}</div>` : ''}
+                <div class="font-silk text-xs text-yellow-200 pt-2 animate-pulse">Waiting for teacher to advance...</div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${q.options.map((opt, idx) => `
+                  <button onclick="GameEngine.submitStudentAnswer(${idx})" ${State.liveGame.hasAnswered ? 'disabled' : ''}
+                    class="pixel-btn p-5 text-left justify-start ${btnColors[idx]} ${State.liveGame.selectedOption === idx ? 'ring-4 ring-white' : ''}">
+                    <span class="font-pixel text-xs">${letters[idx]}</span>
+                    <span class="font-display font-bold text-base sm:text-lg">${escapeHtml(opt)}</span>
+                  </button>
+                `).join('')}
+              </div>
+              ${State.liveGame.hasAnswered ? `
+                <div class="text-center font-silk text-xs text-sky-300 animate-pulse">✅ Answer locked in! Waiting for reveal...</div>
+              ` : ''}
+            `}
+          </div>
+        `;
+      },
+
+      /* ---------- SOLO TEST PLAY VIEW ---------- */
+      viewSoloPlay() {
+        const g = State.liveGame.data;
+        if (!g) return '';
+        if (g.status === 'finished') {
+          return this.viewVictoryScreen(getSoloCombinedStandings(), true);
+        }
+        const q = g.questions[g.currentIndex];
+        const isFinal = g.currentIndex === g.questions.length - 1 && g.questions.length > 1;
+        const btnColors = ['bg-rose-600 text-white', 'bg-blue-600 text-white', 'bg-amber-400 text-[#090814]', 'bg-emerald-500 text-[#090814]'];
+        const letters = ['▲ A', '◆ B', '● C', '■ D'];
+
+        return `
+          <div class="max-w-4xl mx-auto space-y-5">
+            <!-- Top Solo HUD -->
+            <div class="pixel-box bg-[#1d1a3b] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="${State.studentProfile.avatarUrl}" class="w-11 h-11 pixelated" />
+                <div>
+                  <div class="font-bold text-sm text-white">${escapeHtml(State.studentProfile.name)}</div>
+                  <div class="font-silk text-xs text-yellow-300">
+                    ${State.liveGame.soloScore.toLocaleString()} PTS ${State.liveGame.soloStreak >= 2 ? `🔥 ${State.liveGame.soloStreak}x STREAK` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                ${isFinal ? `<span class="px-2.5 py-1 bg-rose-600 text-white font-pixel text-[10px] rounded">2X BOSS</span>` : ''}
+                <span class="font-silk text-xs text-sky-300">Q ${g.currentIndex + 1} / ${g.questions.length}</span>
+                <div class="font-pixel text-lg text-yellow-400">⏱ <span id="live-timer-value">${State.liveGame.timeLeft}s</span></div>
+              </div>
+            </div>
+
+            <!-- Timer Bar -->
+            <div class="w-full h-3 bg-[#090814] rounded overflow-hidden border-2 border-[#090814]">
+              <div id="live-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-1000" style="width:100%"></div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="pixel-box bg-[#1d1a3b] p-6 sm:p-8 text-center space-y-3">
+              <h2 class="font-display font-bold text-xl sm:text-3xl text-white">${escapeHtml(q.text)}</h2>
+              ${renderQuestionMedia(q)}
+            </div>
+
+            <!-- Answer Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${q.options.map((opt, idx) => {
+                const isCorrect = idx === q.correctIndex;
+                const revealMode = g.status === 'reveal';
+                const dim = revealMode && !isCorrect ? 'opacity-40' : '';
+                const ring = revealMode && isCorrect ? 'ring-4 ring-yellow-300' : '';
+                return `
+                  <button onclick="GameEngine.submitSoloAnswer(${idx})" ${State.liveGame.hasAnswered ? 'disabled' : ''}
+                    class="pixel-btn p-5 text-left justify-start ${btnColors[idx]} ${dim} ${ring}">
+                    <span class="font-pixel text-xs">${letters[idx]}</span>
+                    <span class="font-display font-bold text-base sm:text-xl flex-1">${escapeHtml(opt)}</span>
+                    ${revealMode && isCorrect ? '<span class="text-xl">✅</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${g.status === 'reveal' ? `
+              <div class="pixel-box p-5 flex flex-col sm:flex-row items-center justify-between gap-4 ${State.liveGame.lastResult === 'correct' ? 'bg-emerald-800/90' : 'bg-rose-800/90'}">
+                <div class="space-y-1 text-center sm:text-left">
+                  <div class="font-pixel text-base text-yellow-300">
+                    ${State.liveGame.lastResult === 'correct' ? '🎉 AWESOME! CORRECT!' : (State.liveGame.selectedOption === -1 ? '⏰ TIME UP!' : '💥 OOPS! WRONG ANSWER')}
+                  </div>
+                  ${q.explanation ? `<div class="text-xs sm:text-sm text-slate-100">💡 ${escapeHtml(q.explanation)}</div>` : ''}
+                </div>
+                <button onclick="GameEngine.nextSoloStep()" class="pixel-btn bg-yellow-400 text-[#090814] font-pixel text-xs px-5 py-3 font-bold shrink-0">
+                  ${g.currentIndex + 1 >= g.questions.length ? '🏆 VICTORY PODIUM' : 'NEXT ▶'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      /* ---------- GRAND ANIMATED VICTORY SCREEN ---------- */
+      viewVictoryScreen(playersList, isSolo) {
+        const sorted = [...(playersList || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const p1 = sorted[0];
+        const p2 = sorted[1];
+        const p3 = sorted[2];
+
+        return `
+          <div class="max-w-4xl mx-auto space-y-6 text-center">
+            <div class="pixel-box bg-gradient-to-b from-[#23194d] to-[#14102c] p-6 sm:p-8 space-y-6">
+              <div class="space-y-2">
+                <div class="font-silk text-xs sm:text-sm text-yellow-300 tracking-widest">★ BONQUIZ CHAMPIONS ★</div>
+                <h1 class="font-pixel text-2xl sm:text-4xl text-yellow-400">VICTORY PODIUM!</h1>
+              </div>
+
+              <!-- Podium Columns -->
+              <div class="grid grid-cols-3 gap-3 sm:gap-5 items-end max-w-2xl mx-auto pt-4">
+                <!-- 2nd Place -->
+                <div class="animate-podium-2 flex flex-col items-center">
+                  ${p2 ? `
+                    <img src="${p2.avatarUrl}" class="w-16 h-16 sm:w-20 sm:h-20 pixelated mb-2" />
+                    <div class="font-bold text-xs sm:text-sm text-white truncate max-w-full">${escapeHtml(p2.name)}</div>
+                    <div class="font-silk text-[11px] text-sky-300 mb-2">${(p2.score || 0).toLocaleString()}</div>
+                    <div class="w-full h-24 sm:h-28 pixel-box-sm bg-gradient-to-b from-slate-300 to-slate-500 text-[#090814] flex flex-col items-center justify-center">
+                      <span class="font-pixel text-xl">2ND</span>
+                      <span class="text-lg">🥈</span>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- 1st Place -->
+                <div class="animate-podium-1 flex flex-col items-center">
+                  ${p1 ? `
+                    <div class="text-3xl animate-bounce">👑</div>
+                    <img src="${p1.avatarUrl}" class="w-20 h-20 sm:w-24 sm:h-24 pixelated mb-2" />
+                    <div class="font-bold text-sm sm:text-base text-yellow-300 truncate max-w-full">${escapeHtml(p1.name)}</div>
+                    <div class="font-silk text-xs text-emerald-300 mb-2">${(p1.score || 0).toLocaleString()} PTS</div>
+                    <div class="w-full h-32 sm:h-40 pixel-box-sm bg-gradient-to-b from-yellow-300 to-amber-500 text-[#090814] flex flex-col items-center justify-center">
+                      <span class="font-pixel text-2xl">1ST</span>
+                      <span class="text-2xl">🏆</span>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- 3rd Place -->
+                <div class="animate-podium-3 flex flex-col items-center">
+                  ${p3 ? `
+                    <img src="${p3.avatarUrl}" class="w-14 h-14 sm:w-18 sm:h-18 pixelated mb-2" />
+                    <div class="font-bold text-xs sm:text-sm text-white truncate max-w-full">${escapeHtml(p3.name)}</div>
+                    <div class="font-silk text-[11px] text-amber-300 mb-2">${(p3.score || 0).toLocaleString()}</div>
+                    <div class="w-full h-20 sm:h-24 pixel-box-sm bg-gradient-to-b from-amber-600 to-amber-800 text-white flex flex-col items-center justify-center">
+                      <span class="font-pixel text-lg">3RD</span>
+                      <span class="text-lg">🥉</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Full Standings -->
+              <div class="max-w-xl mx-auto pixel-box-sm bg-[#121026] p-4 text-left space-y-2">
+                <div class="font-silk text-xs text-sky-300 mb-2">📊 FINAL SCOREBOARD</div>
+                ${sorted.map((p, idx) => `
+                  <div class="flex items-center justify-between gap-3 py-1.5 border-b border-[#26224d] last:border-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="font-pixel text-xs text-yellow-400 w-7">#${idx + 1}</span>
+                      <img src="${p.avatarUrl}" class="w-8 h-8 pixelated" />
+                      <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</span>
+                    </div>
+                    <div class="font-silk text-xs text-emerald-400 shrink-0">${(p.score || 0).toLocaleString()} PTS</div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="launchConfetti(); SoundFX.play('fanfare');" class="pixel-btn bg-pink-600 text-white px-4 py-2.5 font-silk text-xs">🎆 Celebrate Again</button>
+                <button onclick="App.navigate('${isSolo ? 'home' : (State.liveGame.isHost ? 'studio' : 'home')}')"
+                  class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-5 py-2.5 font-silk text-xs">
+                  🏠 Back to Arcade
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- MASTER RENDER ---------- */
+      render() {
+        const root = document.getElementById('app-root');
+        if (!root) return;
+
+        let html = '';
+        switch (State.view) {
+          case 'home': html = this.viewHome(); break;
+          case 'avatar': html = this.viewAvatar(); break;
+          case 'studio': html = this.viewStudio(); break;
+          case 'github': html = this.viewGitHub(); break;
+          case 'host-lobby': html = this.viewHostLobby(); break;
+          case 'host-game': html = this.viewHostGame(); break;
+          case 'student-lobby': html = this.viewStudentLobby(); break;
+          case 'student-game': html = this.viewStudentGame(); break;
+          case 'solo-play': html = this.viewSoloPlay(); break;
+          default: html = this.viewHome();
+        }
+        root.innerHTML = html;
+
+        // Draw live avatar canvas if on avatar view
+        if (State.view === 'avatar') {
+          const canvas = document.getElementById('avatar-editor-canvas');
+          if (canvas) AvatarEngine.draw(canvas, State.studentProfile.avatarCfg);
+        }
+
+        // Highlight active nav button
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-nav') === State.view;
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-yellow-300', active);
+        });
+
+        this.updateAuthBadge();
+        updateTopMarquee();
+      }
+    };
+
+    /* =========================================================================
+       14. INITIALIZE ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      buildStarfield();
+      App.render();
+    };
+  </script>
+</body>
+</html>
