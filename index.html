@@ -23,9 +23,7 @@
       --border-pixel: #090814;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       font-family: 'Nunito', sans-serif;
@@ -46,7 +44,6 @@
     .font-silk { font-family: 'Silkscreen', monospace; }
     .font-display { font-family: 'Fredoka', sans-serif; }
 
-    /* 32-Bit Pixel Borders & Chunky Bevelled Buttons */
     .pixel-box {
       border: 4px solid #090814;
       box-shadow:
@@ -126,9 +123,7 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
     }
-    .animate-pixel-bounce {
-      animation: pixelBounce 0.9s steps(2, end) infinite;
-    }
+    .animate-pixel-bounce { animation: pixelBounce 0.9s steps(2, end) infinite; }
 
     @keyframes twinkle {
       0%, 100% { opacity: 0.25; transform: scale(1); }
@@ -166,11 +161,9 @@
       width: max-content;
       animation: marqueeScroll 22s linear infinite;
     }
-    .marquee-track:hover {
-      animation-play-state: paused;
-    }
+    .marquee-track:hover { animation-play-state: paused; }
 
-    /* Animated 32-Bit Cutscenes */
+    /* Animated 32-Bit Cutscenes & Arcade Mode Animations */
     @keyframes pixelRaceAcross {
       0% { transform: translateX(-120px) translateY(0px); }
       25% { transform: translateX(25vw) translateY(-10px); }
@@ -178,26 +171,20 @@
       75% { transform: translateX(75vw) translateY(-10px); }
       100% { transform: translateX(115vw) translateY(0px); }
     }
-    .animate-pixel-race {
-      animation: pixelRaceAcross 3.2s linear infinite;
-    }
+    .animate-pixel-race { animation: pixelRaceAcross 3.2s linear infinite; }
 
     @keyframes sirenFlash {
       0%, 100% { box-shadow: inset 0 0 60px rgba(244, 63, 94, 0.55); border-color: #f43f5e; }
       50% { box-shadow: inset 0 0 60px rgba(250, 204, 21, 0.55); border-color: #facc15; }
     }
-    .animate-siren {
-      animation: sirenFlash 0.45s steps(2, end) infinite;
-    }
+    .animate-siren { animation: sirenFlash 0.45s steps(2, end) infinite; }
 
     @keyframes popBurst {
       0% { transform: scale(0.4); opacity: 0; }
       60% { transform: scale(1.12); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .animate-pop-burst {
-      animation: popBurst 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+    .animate-pop-burst { animation: popBurst 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes podiumRise {
       0% { transform: translateY(48px); opacity: 0; }
@@ -206,6 +193,31 @@
     .animate-podium-1 { animation: podiumRise 0.7s ease-out 0.35s both; }
     .animate-podium-2 { animation: podiumRise 0.7s ease-out 0.15s both; }
     .animate-podium-3 { animation: podiumRise 0.7s ease-out 0.05s both; }
+
+    @keyframes laserZap {
+      0% { transform: translateX(0) scaleX(0.4); opacity: 1; }
+      100% { transform: translateX(260px) scaleX(1.3); opacity: 0; }
+    }
+    .animate-laser { animation: laserZap 0.55s ease-out forwards; }
+
+    @keyframes roadScroll {
+      0% { background-position: 0 0; }
+      100% { background-position: -48px 0; }
+    }
+    .race-lane-bg {
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 20px, transparent 20px, transparent 48px);
+      background-size: 48px 4px;
+      background-repeat: repeat-x;
+      background-position: center;
+      animation: roadScroll 0.8s linear infinite;
+    }
+
+    @keyframes chestWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.06); }
+      75% { transform: rotate(6deg) scale(1.06); }
+    }
+    .animate-chest-wiggle { animation: chestWiggle 0.9s ease-in-out infinite; }
   </style>
 </head>
 <body class="relative">
@@ -348,8 +360,26 @@
             this.tone(220, 0.12, 'sawtooth', 0.08, 0);
             this.tone(155, 0.22, 'sawtooth', 0.08, 0.11);
             break;
+          case 'warn':
+            this.tone(330, 0.09, 'triangle', 0.08, 0);
+            this.tone(260, 0.12, 'triangle', 0.08, 0.1);
+            break;
           case 'tick':
             this.tone(880, 0.05, 'triangle', 0.07);
+            break;
+          case 'laser':
+            this.tone(980, 0.07, 'sawtooth', 0.07, 0);
+            this.tone(420, 0.12, 'sawtooth', 0.07, 0.06);
+            break;
+          case 'boost':
+            this.tone(320, 0.08, 'square', 0.07, 0);
+            this.tone(520, 0.08, 'square', 0.07, 0.07);
+            this.tone(840, 0.14, 'square', 0.08, 0.14);
+            break;
+          case 'chest':
+            this.tone(587.33, 0.08, 'triangle', 0.09, 0);
+            this.tone(880, 0.14, 'square', 0.08, 0.08);
+            this.tone(1174.66, 0.22, 'square', 0.08, 0.18);
             break;
           case 'cutscene':
             this.tone(330, 0.09, 'square', 0.07, 0);
@@ -548,25 +578,11 @@
         { id: 'super-rookie', name: 'Super Rookie', tag: 'Arcade', bg: '#0369a1', cfg: { skin: 1, hat: 0, hairColor: 1, expression: 0, shirtColor: 0, accessory: 4 } }
       ],
 
-      defaultPreset() {
-        return this.presets[0];
-      },
-
-      getPresetById(id) {
-        return this.presets.find((p) => p.id === id) || this.presets[0];
-      },
-
-      randomPreset() {
-        return this.presets[Math.floor(Math.random() * this.presets.length)];
-      },
-
-      defaultConfig() {
-        return { ...this.presets[0].cfg };
-      },
-
-      randomConfig() {
-        return { ...this.randomPreset().cfg };
-      },
+      defaultPreset() { return this.presets[0]; },
+      getPresetById(id) { return this.presets.find((p) => p.id === id) || this.presets[0]; },
+      randomPreset() { return this.presets[Math.floor(Math.random() * this.presets.length)]; },
+      defaultConfig() { return { ...this.presets[0].cfg }; },
+      randomConfig() { return { ...this.randomPreset().cfg }; },
 
       getPresetDataURL(preset) {
         if (!preset) return '';
@@ -592,153 +608,90 @@
         const shirt = this.shirtColors[cfg.shirtColor % this.shirtColors.length];
         const outline = '#090814';
 
-        // Cape behind body
         if (cfg.accessory === 4) {
           px(2, 10, 12, 6, '#e11d48');
           px(3, 11, 10, 5, '#be123c');
         }
 
-        // Head outline & fill
         px(3, 3, 10, 8, outline);
         px(4, 4, 8, 6, skin);
-        // Ears
         px(3, 6, 1, 2, skin);
         px(12, 6, 1, 2, skin);
 
-        // Torso / Shirt
         px(3, 11, 10, 5, outline);
         px(4, 11, 8, 4, shirt);
-        // Arms
         px(2, 12, 2, 3, shirt);
         px(12, 12, 2, 3, shirt);
 
-        // Hair / Hat Styles
         switch (cfg.hat) {
-          case 0: // Short Hair
-            px(4, 3, 8, 2, hair);
-            px(3, 4, 1, 2, hair);
-            px(12, 4, 1, 2, hair);
+          case 0:
+            px(4, 3, 8, 2, hair); px(3, 4, 1, 2, hair); px(12, 4, 1, 2, hair);
             break;
-          case 1: // Spiky
-            px(4, 3, 8, 2, hair);
-            px(4, 1, 2, 2, hair);
-            px(7, 1, 2, 2, hair);
-            px(10, 2, 2, 1, hair);
+          case 1:
+            px(4, 3, 8, 2, hair); px(4, 1, 2, 2, hair); px(7, 1, 2, 2, hair); px(10, 2, 2, 1, hair);
             break;
-          case 2: // Cap
-            px(3, 2, 10, 3, hair);
-            px(3, 4, 12, 1, '#facc15');
+          case 2:
+            px(3, 2, 10, 3, hair); px(3, 4, 12, 1, '#facc15');
             break;
-          case 3: // Crown
-            px(4, 3, 8, 1, hair);
-            px(4, 1, 2, 2, '#facc15');
-            px(7, 0, 2, 3, '#facc15');
-            px(10, 1, 2, 2, '#facc15');
-            px(7, 2, 2, 1, '#ef4444');
+          case 3:
+            px(4, 3, 8, 1, hair); px(4, 1, 2, 2, '#facc15'); px(7, 0, 2, 3, '#facc15'); px(10, 1, 2, 2, '#facc15'); px(7, 2, 2, 1, '#ef4444');
             break;
-          case 4: // Wizard
-            px(2, 3, 12, 2, hair);
-            px(4, 1, 8, 2, hair);
-            px(6, 0, 4, 1, hair);
-            px(7, 2, 2, 1, '#facc15');
+          case 4:
+            px(2, 3, 12, 2, hair); px(4, 1, 8, 2, hair); px(6, 0, 4, 1, hair); px(7, 2, 2, 1, '#facc15');
             break;
-          case 5: // Headphones
-            px(4, 2, 8, 1, hair);
-            px(3, 3, 10, 1, hair);
-            px(2, 5, 2, 4, '#38bdf8');
-            px(12, 5, 2, 4, '#38bdf8');
+          case 5:
+            px(4, 2, 8, 1, hair); px(3, 3, 10, 1, hair); px(2, 5, 2, 4, '#38bdf8'); px(12, 5, 2, 4, '#38bdf8');
             break;
-          case 6: // Beanie
-            px(4, 1, 8, 3, hair);
-            px(3, 3, 10, 2, '#f8fafc');
-            px(7, 0, 2, 1, '#facc15');
+          case 6:
+            px(4, 1, 8, 3, hair); px(3, 3, 10, 2, '#f8fafc'); px(7, 0, 2, 1, '#facc15');
             break;
-          case 7: // Halo
-            px(4, 3, 8, 2, hair);
-            px(5, 0, 6, 1, '#fde047');
+          case 7:
+            px(4, 3, 8, 2, hair); px(5, 0, 6, 1, '#fde047');
             break;
-          case 8: // Knight Helmet
-            px(3, 2, 10, 3, '#94a3b8');
-            px(4, 1, 8, 1, '#cbd5e1');
-            px(7, 0, 2, 2, hair);
-            px(3, 5, 1, 4, '#94a3b8');
-            px(12, 5, 1, 4, '#94a3b8');
+          case 8:
+            px(3, 2, 10, 3, '#94a3b8'); px(4, 1, 8, 1, '#cbd5e1'); px(7, 0, 2, 2, hair); px(3, 5, 1, 4, '#94a3b8'); px(12, 5, 1, 4, '#94a3b8');
             break;
-          case 9: // Cat Ears
-            px(4, 3, 8, 2, hair);
-            px(4, 1, 2, 2, hair);
-            px(10, 1, 2, 2, hair);
-            px(5, 2, 1, 1, '#f9a8d4');
-            px(10, 2, 1, 1, '#f9a8d4');
+          case 9:
+            px(4, 3, 8, 2, hair); px(4, 1, 2, 2, hair); px(10, 1, 2, 2, hair); px(5, 2, 1, 1, '#f9a8d4'); px(10, 2, 1, 1, '#f9a8d4');
             break;
-          case 10: // Ninja Headband
-            px(4, 3, 8, 2, '#1e293b');
-            px(3, 4, 10, 1, hair);
-            px(13, 4, 2, 1, hair);
-            px(13, 5, 1, 2, hair);
+          case 10:
+            px(4, 3, 8, 2, '#1e293b'); px(3, 4, 10, 1, hair); px(13, 4, 2, 1, hair); px(13, 5, 1, 2, hair);
             break;
-          case 11: // Space Helmet
-            px(3, 1, 10, 3, '#f8fafc');
-            px(2, 3, 1, 7, '#e2e8f0');
-            px(13, 3, 1, 7, '#e2e8f0');
-            px(4, 4, 8, 1, '#38bdf8');
+          case 11:
+            px(3, 1, 10, 3, '#f8fafc'); px(2, 3, 1, 7, '#e2e8f0'); px(13, 3, 1, 7, '#e2e8f0'); px(4, 4, 8, 1, '#38bdf8');
             break;
-          case 12: // Alien Antennae
-            px(5, 1, 1, 2, hair);
-            px(10, 1, 1, 2, hair);
-            px(4, 0, 2, 1, '#fde047');
-            px(10, 0, 2, 1, '#fde047');
+          case 12:
+            px(5, 1, 1, 2, hair); px(10, 1, 1, 2, hair); px(4, 0, 2, 1, '#fde047'); px(10, 0, 2, 1, '#fde047');
             break;
-          case 13: // Top Hat
-            px(2, 3, 12, 1, '#0f172a');
-            px(4, 0, 8, 3, '#1e293b');
-            px(4, 2, 8, 1, hair);
+          case 13:
+            px(2, 3, 12, 1, '#0f172a'); px(4, 0, 8, 3, '#1e293b'); px(4, 2, 8, 1, hair);
             break;
         }
 
-        // Expressions
         switch (cfg.expression) {
-          case 0: // Happy
-            px(5, 6, 2, 2, outline);
-            px(9, 6, 2, 2, outline);
-            px(5, 6, 1, 1, '#ffffff');
-            px(9, 6, 1, 1, '#ffffff');
-            px(6, 9, 4, 1, outline);
+          case 0:
+            px(5, 6, 2, 2, outline); px(9, 6, 2, 2, outline); px(5, 6, 1, 1, '#ffffff'); px(9, 6, 1, 1, '#ffffff'); px(6, 9, 4, 1, outline);
             break;
-          case 1: // Cool Shades
-            px(4, 6, 8, 2, '#090814');
-            px(5, 6, 2, 1, '#38bdf8');
-            px(9, 6, 2, 1, '#38bdf8');
-            px(7, 9, 3, 1, outline);
+          case 1:
+            px(4, 6, 8, 2, '#090814'); px(5, 6, 2, 1, '#38bdf8'); px(9, 6, 2, 1, '#38bdf8'); px(7, 9, 3, 1, outline);
             break;
-          case 2: // Surprised
-            px(5, 6, 2, 2, outline);
-            px(9, 6, 2, 2, outline);
-            px(7, 8, 2, 2, '#ef4444');
+          case 2:
+            px(5, 6, 2, 2, outline); px(9, 6, 2, 2, outline); px(7, 8, 2, 2, '#ef4444');
             break;
-          case 3: // Wink
-            px(5, 6, 2, 2, outline);
-            px(9, 7, 2, 1, outline);
-            px(6, 9, 4, 1, outline);
+          case 3:
+            px(5, 6, 2, 2, outline); px(9, 7, 2, 1, outline); px(6, 9, 4, 1, outline);
             break;
-          case 4: // Cat Smile
-            px(5, 6, 2, 2, outline);
-            px(9, 6, 2, 2, outline);
-            px(6, 8, 1, 1, outline);
-            px(9, 8, 1, 1, outline);
-            px(7, 9, 2, 1, '#ec4899');
+          case 4:
+            px(5, 6, 2, 2, outline); px(9, 6, 2, 2, outline); px(6, 8, 1, 1, outline); px(9, 8, 1, 1, outline); px(7, 9, 2, 1, '#ec4899');
             break;
         }
 
-        // Accessories
-        if (cfg.accessory === 1) { // Bowtie
-          px(6, 11, 4, 2, '#f43f5e');
-          px(7, 11, 2, 2, '#facc15');
-        } else if (cfg.accessory === 2) { // Star Badge
+        if (cfg.accessory === 1) {
+          px(6, 11, 4, 2, '#f43f5e'); px(7, 11, 2, 2, '#facc15');
+        } else if (cfg.accessory === 2) {
           px(9, 12, 2, 2, '#facc15');
-        } else if (cfg.accessory === 3) { // Scarf
-          px(4, 10, 8, 2, '#f97316');
-          px(9, 12, 2, 3, '#f97316');
+        } else if (cfg.accessory === 3) {
+          px(4, 10, 8, 2, '#f97316'); px(9, 12, 2, 3, '#f97316');
         }
       },
 
@@ -752,8 +705,47 @@
     };
 
     /* =========================================================================
-       5. SAMPLE QUESTION SETS (DEFAULT 10s TIMER)
+       5. GAME MODES REGISTRY & SAMPLE QUESTION SETS (DEFAULT 10s TIMER)
        ========================================================================= */
+    const GAME_MODES = [
+      {
+        id: 'classic',
+        icon: '🎮',
+        name: 'Classic Arcade',
+        badge: 'CLASSIC',
+        color: 'emerald',
+        desc: 'Fast 10-second rounds, streak flames, 2X final boss round, cutscenes & victory podium.'
+      },
+      {
+        id: 'tower',
+        icon: '🏰',
+        name: 'Tower Defense',
+        badge: 'ANIMATED',
+        color: 'yellow',
+        desc: 'Answer correctly to fire pixel lasers from your retro castle and blast advancing slime waves!'
+      },
+      {
+        id: 'race',
+        icon: '🏎️',
+        name: 'Pixel Grand Prix',
+        badge: 'ANIMATED',
+        color: 'pink',
+        desc: 'Turbo-boost your 32-bit kart down an animated racetrack with every correct answer streak!'
+      },
+      {
+        id: 'vault',
+        icon: '💎',
+        name: 'Treasure Vault',
+        badge: 'ANIMATED',
+        color: 'sky',
+        desc: 'Correct answers unlock animated pixel treasure chests with bonus gold, 2X multipliers & shields!'
+      }
+    ];
+
+    function getGameModeMeta(id) {
+      return GAME_MODES.find((m) => m.id === id) || GAME_MODES[0];
+    }
+
     const SAMPLE_SETS = [
       {
         id: 'sample-space-quest',
@@ -863,7 +855,9 @@
       SETS: 'bonquiz_sets_v1',
       STUDENT: 'bonquiz_student_v1',
       GITHUB: 'bonquiz_github_v1',
-      GEMINI_KEY: 'bonquiz_gemini_key_v1'
+      GEMINI_KEY: 'bonquiz_gemini_key_v1',
+      HALL_OF_FAME: 'bonquiz_hall_of_fame_v1',
+      GAME_MODE: 'bonquiz_game_mode_v1'
     };
 
     function loadSavedSets() {
@@ -873,9 +867,7 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
-      } catch (e) {
-        console.warn('Could not load saved sets:', e);
-      }
+      } catch (e) {}
       return JSON.parse(JSON.stringify(SAMPLE_SETS));
     }
 
@@ -885,25 +877,21 @@
         const raw = localStorage.getItem(STORAGE_KEYS.STUDENT);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const preset = AvatarEngine.getPresetById(parsed.avatarId);
+          const preset = AvatarEngine.getPresetById(parsed.avatarId || defPreset.id);
           return {
-            uid: parsed.uid || ('stu-' + Math.random().toString(36).slice(2, 9)),
+            uid: parsed.uid || ('stu-' + Math.random().toString(36).slice(2, 10)),
             name: parsed.name || NameGen.generate(),
             schoolEmail: parsed.schoolEmail || '',
-            nameMode: parsed.nameMode || 'custom',
             avatarId: preset.id,
             avatarCfg: { ...preset.cfg },
             avatarUrl: AvatarEngine.getPresetDataURL(preset)
           };
         }
-      } catch (e) {
-        console.warn('Could not load student profile:', e);
-      }
+      } catch (e) {}
       return {
-        uid: 'stu-' + Math.random().toString(36).slice(2, 9),
+        uid: 'stu-' + Math.random().toString(36).slice(2, 10),
         name: NameGen.generate(),
         schoolEmail: '',
-        nameMode: 'custom',
         avatarId: defPreset.id,
         avatarCfg: { ...defPreset.cfg },
         avatarUrl: AvatarEngine.getPresetDataURL(defPreset)
@@ -918,22 +906,39 @@
       return { owner: '', repo: '', branch: 'main', folder: 'bonquiz-sets', token: '' };
     }
 
+    function loadHallOfFame() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.HALL_OF_FAME);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
     const State = {
-      view: 'home', // home | avatar | studio | github | host-lobby | host-game | student-lobby | student-game | solo-play
+      view: 'home',
+      studioTab: 'builder',
+      leaderboardSort: 'totalPoints',
       teacherUnlocked: false,
       teacherProfile: null,
-      selectedGameMode: 'classic',
+      selectedGameMode: localStorage.getItem(STORAGE_KEYS.GAME_MODE) || 'classic',
       studentProfile: loadSavedStudent(),
       questionSets: loadSavedSets(),
+      hallOfFame: loadHallOfFame(),
       activeSetId: null,
       editingQuestionIdx: 0,
       github: loadGitHubConfig(),
       githubFiles: [],
       geminiApiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '',
+      aiUploadImages: [],
+      aiUploadNames: [],
       liveGame: {
-        code: null,
+        code: '',
         isHost: false,
         isSolo: false,
+        gameMode: 'classic',
         channel: null,
         data: null,
         players: [],
@@ -946,15 +951,23 @@
         soloScore: 0,
         soloStreak: 0,
         soloBestStreak: 0,
-        soloCorrectCount: 0
+        soloCorrectCount: 0,
+        arcade: {
+          castleHp: 100,
+          slimesDefeated: 0,
+          wave: 1,
+          lastEvent: 'Defend the pixel castle!',
+          laserActive: false,
+          vaultPending: false,
+          vaultPicked: false,
+          vaultRewardText: '',
+          shieldActive: false,
+          nextDouble: false
+        }
       },
 
       saveSets() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.SETS, JSON.stringify(this.questionSets));
-        } catch (e) {
-          console.warn('Save sets error:', e);
-        }
+        try { localStorage.setItem(STORAGE_KEYS.SETS, JSON.stringify(this.questionSets)); } catch (e) {}
       },
 
       saveStudent() {
@@ -965,9 +978,65 @@
       },
 
       saveGitHub() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.GITHUB, JSON.stringify(this.github));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.GITHUB, JSON.stringify(this.github)); } catch (e) {}
+      },
+
+      saveHallOfFame() {
+        try { localStorage.setItem(STORAGE_KEYS.HALL_OF_FAME, JSON.stringify(this.hallOfFame)); } catch (e) {}
+      },
+
+      setGameMode(modeId) {
+        const meta = getGameModeMeta(modeId);
+        this.selectedGameMode = meta.id;
+        try { localStorage.setItem(STORAGE_KEYS.GAME_MODE, meta.id); } catch (e) {}
+        if (this.liveGame.data && this.liveGame.isHost) {
+          this.liveGame.data.gameMode = meta.id;
+          this.liveGame.gameMode = meta.id;
+          GameEngine.broadcastState();
+        }
+      },
+
+      recordGameScores(playersList, gameTitle = 'BonQuiz Game', mode = 'Live') {
+        if (!Array.isArray(playersList) || playersList.length === 0) return;
+        const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const topScore = sorted[0]?.score || 0;
+
+        sorted.forEach((p, idx) => {
+          const cleanName = String(p.name || 'Player').replace(/\s*\(You\)$/i, '').trim();
+          const key = cleanName.toLowerCase();
+          let entry = this.hallOfFame.find((x) => x.key === key);
+          if (!entry) {
+            entry = {
+              key,
+              name: cleanName,
+              avatarUrl: p.avatarUrl || State.studentProfile.avatarUrl,
+              totalPoints: 0,
+              bestScore: 0,
+              gamesPlayed: 0,
+              wins: 0,
+              bestStreak: 0,
+              totalCorrect: 0,
+              lastPlayedAt: Date.now(),
+              lastGameTitle: gameTitle
+            };
+            this.hallOfFame.push(entry);
+          }
+
+          const score = Number(p.score) || 0;
+          entry.name = cleanName;
+          if (p.avatarUrl) entry.avatarUrl = p.avatarUrl;
+          entry.totalPoints += score;
+          entry.bestScore = Math.max(entry.bestScore, score);
+          entry.gamesPlayed += 1;
+          if (idx === 0 && score > 0 && score === topScore) entry.wins += 1;
+          entry.bestStreak = Math.max(entry.bestStreak, Number(p.bestStreak || p.streak || 0));
+          entry.totalCorrect += Number(p.correctCount || 0);
+          entry.lastPlayedAt = Date.now();
+          entry.lastGameTitle = `${gameTitle} (${mode})`;
+        });
+
+        this.hallOfFame.sort((a, b) => b.totalPoints - a.totalPoints);
+        this.saveHallOfFame();
       }
     };
     State.activeSetId = State.questionSets[0]?.id || null;
@@ -1066,6 +1135,7 @@
           ? meta.avatars.slice(0, 4)
           : [State.studentProfile.avatarUrl, AvatarEngine.toDataURL(AvatarEngine.randomConfig()), AvatarEngine.toDataURL(AvatarEngine.randomConfig())];
 
+        const modeMeta = getGameModeMeta(meta.gameMode || State.liveGame.gameMode || State.selectedGameMode);
         let html = '';
         let duration = 2600;
 
@@ -1074,7 +1144,7 @@
           duration = 2800;
           html = `
             <div class="w-full max-w-3xl pixel-box bg-[#1d1a3b] p-8 text-center relative overflow-hidden animate-pop-burst">
-              <div class="font-silk text-xs sm:text-sm text-sky-300 tracking-widest mb-2">★ BONQUIZ ARCADE PRESENTS ★</div>
+              <div class="font-silk text-xs sm:text-sm text-sky-300 tracking-widest mb-2">★ ${modeMeta.icon} ${escapeHtml(modeMeta.name.toUpperCase())} MODE ★</div>
               <h2 class="font-pixel text-xl sm:text-3xl text-yellow-400 leading-relaxed mb-4">READY... SET... BONQUIZ!</h2>
               <div class="text-sm sm:text-base font-display text-white mb-6">${escapeHtml(meta.title || 'Classroom Quest')}</div>
               <div class="relative h-24 overflow-hidden bg-[#121026] pixel-box-sm flex items-center mb-5">
@@ -1180,6 +1250,7 @@
         ? getSoloCombinedStandings()
         : [...(State.liveGame.players || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
       const code = State.liveGame.code || 'SOLO';
+      const modeMeta = getGameModeMeta(State.liveGame.data?.gameMode || State.liveGame.gameMode || State.selectedGameMode);
       const rankLabels = ['🏆 1ST', '🔥 2ND', '⭐ 3RD', '🎮 4TH', '👾 5TH'];
 
       const segments = [];
@@ -1191,6 +1262,7 @@
       } else {
         segments.push('👾 WAITING FOR CHALLENGERS TO JOIN!');
       }
+      segments.push(`${modeMeta.icon} MODE: ${modeMeta.name.toUpperCase()}`);
       segments.push(`🎮 BONQUIZ LIVE • CODE: ${code}`);
       if (State.liveGame.data?.title) {
         segments.push(`📚 ${State.liveGame.data.title}`);
@@ -1201,58 +1273,162 @@
     }
 
     /* =========================================================================
-       10. GEMINI AI QUESTION BUILDER (WITH SLIDES/WORKSHEET SUPPORT + FALLBACK)
+       10. GEMINI AI QUESTION BUILDER (SLIDES, WORKSHEETS & WEBSITE SCANNER)
        ========================================================================= */
     const GeminiBuilder = {
-      async generate({ apiKey, topic, grade, count, slidesUrl, notesText }) {
-        const activeSet = State.questionSets.find((s) => s.id === State.activeSetId);
-        const defaultTimer = activeSet?.defaultTimer || 10;
+      parseGoogleResource(url) {
+        if (!url) return null;
+        const slideMatch = url.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+        if (slideMatch) {
+          return {
+            kind: 'Google Slides',
+            id: slideMatch[1],
+            exportUrls: [
+              `https://docs.google.com/presentation/d/${slideMatch[1]}/export/txt`,
+              `https://docs.google.com/presentation/d/${slideMatch[1]}/export/html`
+            ]
+          };
+        }
+        const docMatch = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+        if (docMatch) {
+          return {
+            kind: 'Google Docs',
+            id: docMatch[1],
+            exportUrls: [
+              `https://docs.google.com/document/d/${docMatch[1]}/export?format=txt`
+            ]
+          };
+        }
+        return null;
+      },
 
-        const cleanKey = (apiKey || '').trim();
-        if (cleanKey) {
-          localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, cleanKey);
-          State.geminiApiKey = cleanKey;
+      cleanExtractedText(raw) {
+        if (!raw) return '';
+        let text = String(raw);
+        if (/<html|<body|<div|<p|<span/i.test(text)) {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          doc.querySelectorAll('script, style, nav, footer, noscript, iframe, svg').forEach((el) => el.remove());
+          text = doc.body ? doc.body.innerText || doc.body.textContent || '' : text;
+        }
+        return text
+          .replace(/\r/g, '\n')
+          .replace(/[ \t]+/g, ' ')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      },
 
-          const prompt = `Create ${count} engaging multiple-choice classroom quiz questions for ${grade}.
-Topic: ${topic || 'General Classroom Review'}
-${slidesUrl ? `Reference Google Slides / Worksheet URL: ${slidesUrl}` : ''}
-${notesText ? `Source Notes / Worksheet Content:\n${notesText.slice(0, 4000)}` : ''}
-Return ONLY a valid JSON array of objects with this exact schema:
-[{"text":"Question?","options":["A","B","C","D"],"correctIndex":0,"explanation":"Short explanation"}]`;
+      async fetchTextWithFallbacks(targetUrl) {
+        const candidates = [
+          `https://r.jina.ai/${targetUrl}`,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+          targetUrl
+        ];
+        for (const candidate of candidates) {
+          try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 12000);
+            const res = await fetch(candidate, { signal: controller.signal });
+            clearTimeout(timeout);
+            if (!res.ok) continue;
+            const raw = await res.text();
+            const cleaned = this.cleanExtractedText(raw);
+            if (cleaned && cleaned.length >= 60 && !/accounts\.google\.com\/ServiceLogin|Sign in - Google Accounts/i.test(cleaned)) {
+              return cleaned.slice(0, 12000);
+            }
+          } catch (e) {}
+        }
+        return '';
+      },
 
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
-          });
+      async scanSourceUrl(url, label = 'Source') {
+        const trimmed = (url || '').trim();
+        if (!trimmed) return { text: '', label, ok: false };
 
-          if (!res.ok) {
-            const errText = await res.text();
-            throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 140)}`);
+        const googleRes = this.parseGoogleResource(trimmed);
+        if (googleRes) {
+          for (const expUrl of googleRes.exportUrls) {
+            const extracted = await this.fetchTextWithFallbacks(expUrl);
+            if (extracted) return { text: extracted, label: googleRes.kind, ok: true };
           }
-
-          const json = await res.json();
-          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-          const parsed = JSON.parse(rawText);
-          return parsed.map((item, idx) => ({
-            id: 'ai-' + Date.now() + '-' + idx,
-            text: item.text || 'Untitled Question',
-            options: Array.isArray(item.options) && item.options.length === 4 ? item.options : ['Option A', 'Option B', 'Option C', 'Option D'],
-            correctIndex: (item.correctIndex >= 0 && item.correctIndex <= 3) ? item.correctIndex : 0,
-            timeLimit: defaultTimer,
-            points: 1000,
-            mediaType: 'none',
-            mediaUrl: '',
-            explanation: item.explanation || ''
-          }));
+          const fallbackText = await this.fetchTextWithFallbacks(trimmed);
+          if (fallbackText) return { text: fallbackText, label: googleRes.kind, ok: true };
+          return { text: '', label: googleRes.kind, ok: false };
         }
 
-        // Smart Built-in Generator when no API key is entered
-        const baseTopic = topic || (slidesUrl ? 'Linked Google Slides Lesson' : 'Classroom Challenge');
+        const webText = await this.fetchTextWithFallbacks(trimmed);
+        return { text: webText, label, ok: !!webText };
+      },
+
+      async callGeminiWithBackoff(payload, apiKey) {
+        const key = (apiKey || '').trim();
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const delays = [1000, 2000, 4000];
+
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) return await res.json();
+            if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+              await new Promise((r) => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            const errText = await res.text();
+            throw new Error(`Gemini API (${res.status}): ${errText.slice(0, 140)}`);
+          } catch (err) {
+            if (attempt < delays.length) {
+              await new Promise((r) => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw err;
+          }
+        }
+      },
+
+      buildContentAwareFallback(combinedText, baseTopic, grade, count, defaultTimer) {
+        const sentences = (combinedText || '')
+          .split(/(?<=[.!?])\s+|\n+/)
+          .map((s) => s.replace(/^[\-\*•\d\.\)\s]+/, '').trim())
+          .filter((s) => s.length >= 25 && s.length <= 220);
+
+        const out = [];
+        if (sentences.length >= 2) {
+          const stopwords = new Set(['their', 'there', 'these', 'those', 'which', 'where', 'about', 'after', 'before', 'because', 'through', 'between', 'under', 'above', 'could', 'would', 'should', 'while', 'other', 'being', 'using']);
+          const vocabPool = Array.from(new Set(
+            sentences.join(' ').match(/\b[A-Za-z][a-z]{4,}\b/g) || []
+          )).filter((w) => !stopwords.has(w.toLowerCase()));
+
+          for (let i = 0; i < count; i++) {
+            const sent = sentences[i % sentences.length];
+            const words = (sent.match(/\b[A-Za-z][a-z]{4,}\b/g) || []).filter((w) => !stopwords.has(w.toLowerCase()));
+            const target = words.sort((a, b) => b.length - a.length)[0];
+            if (target && vocabPool.length >= 4) {
+              const blanked = sent.replace(new RegExp(`\\b${target}\\b`), '________');
+              const distractors = vocabPool
+                .filter((w) => w.toLowerCase() !== target.toLowerCase())
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+              const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+              out.push({
+                id: 'ai-' + Date.now() + '-' + i,
+                text: `Based on the scanned content, fill in the blank: "${blanked}"`,
+                options,
+                correctIndex: options.indexOf(target),
+                timeLimit: defaultTimer,
+                points: 1000,
+                mediaType: 'none',
+                mediaUrl: '',
+                explanation: `From source: "${sent}"`
+              });
+            }
+          }
+        }
+
+        if (out.length > 0) return out;
+
         const templates = [
           {
             text: `What is a key concept introduced in "${baseTopic}" (${grade})?`,
@@ -1277,16 +1453,9 @@ Return ONLY a valid JSON array of objects with this exact schema:
             options: ['Check your reasoning & evidence', 'Erase your work', 'Ignore the clues', 'Pick the longest word'],
             correctIndex: 0,
             explanation: 'Checking evidence and reasoning catches small mistakes.'
-          },
-          {
-            text: `Which skill is most valuable when collaborating on "${baseTopic}"?`,
-            options: ['Listening & sharing ideas', 'Talking over teammates', 'Hiding your notes', 'Rushing without checking'],
-            correctIndex: 0,
-            explanation: 'Great classroom teams listen actively and share ideas clearly.'
           }
         ];
 
-        const out = [];
         for (let i = 0; i < count; i++) {
           const tpl = templates[i % templates.length];
           out.push({
@@ -1302,6 +1471,100 @@ Return ONLY a valid JSON array of objects with this exact schema:
           });
         }
         return out;
+      },
+
+      async generate({ apiKey, topic, grade, count, slidesUrl, websiteUrl, notesText, images = [], onProgress = () => {} }) {
+        const activeSet = State.questionSets.find((s) => s.id === State.activeSetId);
+        const defaultTimer = activeSet?.defaultTimer || 10;
+        const cleanKey = (apiKey || '').trim();
+        if (cleanKey) {
+          localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, cleanKey);
+          State.geminiApiKey = cleanKey;
+        }
+
+        const scannedSections = [];
+        let needsSearchGrounding = false;
+
+        if (slidesUrl && slidesUrl.trim()) {
+          onProgress('🔍 Scanning Google Slides / Docs link...');
+          const slideRes = await this.scanSourceUrl(slidesUrl, 'Google Slides / Worksheet');
+          if (slideRes.ok && slideRes.text) {
+            scannedSections.push(`=== SCANNED ${slideRes.label.toUpperCase()} CONTENT ===\n${slideRes.text}`);
+            onProgress(`✅ Scanned ${slideRes.text.length.toLocaleString()} chars from ${slideRes.label}`);
+          } else {
+            needsSearchGrounding = true;
+            scannedSections.push(`=== LINKED GOOGLE SLIDES / WORKSHEET URL ===\n${slidesUrl.trim()}`);
+            onProgress('⚠️ Slide link is restricted or private — using URL context & uploaded notes.');
+          }
+        }
+
+        if (websiteUrl && websiteUrl.trim()) {
+          onProgress('🌐 Scanning website content...');
+          const webRes = await this.scanSourceUrl(websiteUrl, 'Website');
+          if (webRes.ok && webRes.text) {
+            scannedSections.push(`=== SCANNED WEBSITE CONTENT (${websiteUrl.trim()}) ===\n${webRes.text}`);
+            onProgress(`✅ Scanned ${webRes.text.length.toLocaleString()} chars from website`);
+          } else {
+            needsSearchGrounding = true;
+            scannedSections.push(`=== TARGET WEBSITE URL ===\n${websiteUrl.trim()}`);
+            onProgress('🌐 Using URL context & fallback scanner...');
+          }
+        }
+
+        if (notesText && notesText.trim()) {
+          scannedSections.push(`=== UPLOADED WORKSHEET / PASTED NOTES ===\n${notesText.trim().slice(0, 10000)}`);
+        }
+
+        const combinedSource = scannedSections.join('\n\n').slice(0, 18000);
+        const baseTopic = topic || (websiteUrl ? 'Linked Website Content' : (slidesUrl ? 'Linked Google Slides' : 'Classroom Worksheet'));
+
+        if (cleanKey) {
+          const prompt = `You are a teacher creating an engaging classroom quiz for ${grade}.
+Create exactly ${count} multiple-choice questions strictly based on the scanned content from the Google Slides, worksheets, attached worksheet images, and/or website provided below.
+Topic / Focus: ${baseTopic}
+${combinedSource ? `\nSOURCE MATERIAL:\n${combinedSource}` : ''}
+Return ONLY a valid JSON array matching this schema:
+[{"text":"Clear question text?","options":["Choice 1","Choice 2","Choice 3","Choice 4"],"correctIndex":0,"explanation":"Brief explanation citing the source fact."}]`;
+
+          const parts = [{ text: prompt }];
+          images.slice(0, 4).forEach((img) => {
+            if (img.data && img.mimeType) {
+              parts.push({ inlineData: { mimeType: img.mimeType, data: img.data } });
+            }
+          });
+
+          const payload = {
+            contents: [{ role: 'user', parts }],
+            generationConfig: { responseMimeType: 'application/json' }
+          };
+          if (needsSearchGrounding) payload.tools = [{ google_search: {} }];
+
+          try {
+            onProgress('✨ Generating content-based questions with Gemini...');
+            const json = await this.callGeminiWithBackoff(payload, cleanKey);
+            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+            const cleanJson = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(cleanJson);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map((item, idx) => ({
+                id: 'ai-' + Date.now() + '-' + idx,
+                text: item.text || 'Untitled Question',
+                options: Array.isArray(item.options) && item.options.length === 4 ? item.options : ['Option A', 'Option B', 'Option C', 'Option D'],
+                correctIndex: (item.correctIndex >= 0 && item.correctIndex <= 3) ? item.correctIndex : 0,
+                timeLimit: defaultTimer,
+                points: 1000,
+                mediaType: 'none',
+                mediaUrl: '',
+                explanation: item.explanation || ''
+              }));
+            }
+          } catch (err) {
+            console.warn('Gemini live call fallback:', err.message);
+            onProgress('⚡ Using local content scanner fallback...');
+          }
+        }
+
+        return this.buildContentAwareFallback(combinedSource || notesText, baseTopic, grade, count, defaultTimer);
       }
     };
 
@@ -1445,9 +1708,24 @@ Return ONLY a valid JSON array of objects with this exact schema:
     };
 
     /* =========================================================================
-       12. LIVE MULTIPLAYER & SOLO GAME ENGINE (BroadcastChannel + LocalStorage)
+       12. LIVE MULTIPLAYER & SOLO GAME ENGINE (WITH ANIMATED ARCADE MODES)
        ========================================================================= */
     const GameEngine = {
+      defaultArcadeState() {
+        return {
+          castleHp: 100,
+          slimesDefeated: 0,
+          wave: 1,
+          lastEvent: 'Defend the pixel castle!',
+          laserActive: false,
+          vaultPending: false,
+          vaultPicked: false,
+          vaultRewardText: '',
+          shieldActive: false,
+          nextDouble: false
+        };
+      },
+
       generateCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let code = '';
@@ -1466,14 +1744,10 @@ Return ONLY a valid JSON array of objects with this exact schema:
         }
       },
 
-      storageKey(code) {
-        return `bonquiz_live_${code}`;
-      },
+      storageKey(code) { return `bonquiz_live_${code}`; },
 
       saveRoom(code, roomState) {
-        try {
-          localStorage.setItem(this.storageKey(code), JSON.stringify(roomState));
-        } catch (e) {}
+        try { localStorage.setItem(this.storageKey(code), JSON.stringify(roomState)); } catch (e) {}
       },
 
       loadRoom(code) {
@@ -1487,7 +1761,8 @@ Return ONLY a valid JSON array of objects with this exact schema:
         if (!State.liveGame.code || !State.liveGame.data) return;
         const payload = {
           data: State.liveGame.data,
-          players: State.liveGame.players
+          players: State.liveGame.players,
+          arcade: State.liveGame.arcade
         };
         this.saveRoom(State.liveGame.code, payload);
         if (State.liveGame.channel) {
@@ -1526,12 +1801,16 @@ Return ONLY a valid JSON array of objects with this exact schema:
             const prevStatus = State.liveGame.data?.status;
             const prevIdx = State.liveGame.data?.currentIndex;
             State.liveGame.data = msg.data;
+            State.liveGame.gameMode = msg.data?.gameMode || 'classic';
             State.liveGame.players = msg.players || [];
+            if (msg.arcade) State.liveGame.arcade = { ...State.liveGame.arcade, ...msg.arcade };
 
             if (msg.data.status === 'question' && (prevStatus !== 'question' || prevIdx !== msg.data.currentIndex)) {
               State.liveGame.hasAnswered = false;
               State.liveGame.selectedOption = null;
               State.liveGame.lastResult = null;
+              State.liveGame.arcade.vaultPending = false;
+              State.liveGame.arcade.vaultPicked = false;
               this.startLocalCountdown(msg.data.questions[msg.data.currentIndex]?.timeLimit || 10, false);
               if (State.view === 'student-lobby') State.view = 'student-game';
             } else if (msg.data.status === 'reveal' && prevStatus !== 'reveal') {
@@ -1553,10 +1832,12 @@ Return ONLY a valid JSON array of objects with this exact schema:
         }
         this.cleanup();
         const code = this.generateCode();
+        const mode = State.selectedGameMode || 'classic';
         const data = {
           code,
           title: qSet.title,
-          status: 'lobby', // lobby | question | reveal | finished
+          gameMode: mode,
+          status: 'lobby',
           currentIndex: 0,
           options: { pregenOnly: false },
           questions: JSON.parse(JSON.stringify(qSet.questions))
@@ -1565,6 +1846,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
           code,
           isHost: true,
           isSolo: false,
+          gameMode: mode,
           channel: null,
           data,
           players: [],
@@ -1577,7 +1859,8 @@ Return ONLY a valid JSON array of objects with this exact schema:
           soloScore: 0,
           soloStreak: 0,
           soloBestStreak: 0,
-          soloCorrectCount: 0
+          soloCorrectCount: 0,
+          arcade: this.defaultArcadeState()
         };
         this.attachChannel(code, true);
         this.broadcastState();
@@ -1631,6 +1914,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
           code,
           isHost: false,
           isSolo: false,
+          gameMode: room.data.gameMode || 'classic',
           channel: null,
           data: room.data,
           players: existingPlayers,
@@ -1643,7 +1927,8 @@ Return ONLY a valid JSON array of objects with this exact schema:
           soloScore: 0,
           soloStreak: 0,
           soloBestStreak: 0,
-          soloCorrectCount: 0
+          soloCorrectCount: 0,
+          arcade: room.arcade || this.defaultArcadeState()
         };
 
         this.attachChannel(code, false);
@@ -1682,10 +1967,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
 
       setHostNameMode(pregenOnly) {
         if (!State.liveGame.data) return;
-        State.liveGame.data.options = {
-          ...(State.liveGame.data.options || {}),
-          pregenOnly: !!pregenOnly
-        };
+        State.liveGame.data.options = { ...(State.liveGame.data.options || {}), pregenOnly: !!pregenOnly };
         State.liveGame.players.forEach((p) => {
           p.ownName = p.ownName || p.name;
           p.pregenName = p.pregenName || NameGen.generate();
@@ -1693,12 +1975,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
           p.name = p.usePregen ? p.pregenName : p.ownName;
         });
         SoundFX.play('click');
-        showToast(
-          pregenOnly
-            ? 'Switched lobby to Pregenerated Names!'
-            : 'Switched lobby to Own Student Names!',
-          'info'
-        );
+        showToast(pregenOnly ? 'Switched lobby to Pregenerated Names!' : 'Switched lobby to Own Student Names!', 'info');
         this.broadcastState();
         App.render();
       },
@@ -1731,10 +2008,11 @@ Return ONLY a valid JSON array of objects with this exact schema:
         if (!g) return;
         g.currentIndex = index;
         g.status = 'question';
+        State.liveGame.arcade.wave = index + 1;
+        State.liveGame.arcade.laserActive = false;
         const q = g.questions[index];
         const limit = q?.timeLimit || 10;
 
-        // Reset per-question flags
         State.liveGame.players.forEach((p) => {
           p.lastAnswerIndex = null;
           p.lastAnsweredQ = -1;
@@ -1743,10 +2021,8 @@ Return ONLY a valid JSON array of objects with this exact schema:
         this.broadcastState();
         State.view = 'host-game';
         App.render();
-
         this.startLocalCountdown(limit, true);
 
-        // Simulate bot answers in Host mode
         State.liveGame.players.filter((p) => p.isBot).forEach((bot) => {
           const delayMs = 1200 + Math.random() * Math.max(1500, (limit - 2) * 1000);
           setTimeout(() => {
@@ -1779,8 +2055,17 @@ Return ONLY a valid JSON array of objects with this exact schema:
           player.bestStreak = Math.max(player.bestStreak || 0, player.streak);
           player.correctCount = (player.correctCount || 0) + 1;
           player.score = (player.score || 0) + ((q.points || 1000) + speedBonus) * multiplier;
+          if (g.gameMode === 'tower') {
+            State.liveGame.arcade.slimesDefeated++;
+            State.liveGame.arcade.laserActive = true;
+            State.liveGame.arcade.lastEvent = `⚡ ${player.name} blasted a Slime!`;
+          }
         } else {
           player.streak = 0;
+          if (g.gameMode === 'tower') {
+            State.liveGame.arcade.castleHp = Math.max(10, State.liveGame.arcade.castleHp - 8);
+            State.liveGame.arcade.lastEvent = `💥 Slime hit the pixel castle!`;
+          }
         }
 
         this.broadcastState();
@@ -1807,6 +2092,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         if (nextIdx >= g.questions.length) {
           CutsceneEngine.play('drumroll', {}, () => {
             g.status = 'finished';
+            State.recordGameScores(State.liveGame.players, g.title || 'Live Quiz', getGameModeMeta(g.gameMode).name);
             this.broadcastState();
             SoundFX.play('fanfare');
             launchConfetti();
@@ -1822,10 +2108,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         if (nextIdx === total - 1 && total > 1) {
           CutsceneEngine.play('final-boss', {}, () => this.startHostQuestion(nextIdx));
         } else if (total >= 4 && nextIdx === Math.floor(total / 2)) {
-          CutsceneEngine.play('halfway', {
-            leaderName: leader?.name,
-            leaderAvatar: leader?.avatarUrl
-          }, () => this.startHostQuestion(nextIdx));
+          CutsceneEngine.play('halfway', { leaderName: leader?.name, leaderAvatar: leader?.avatarUrl }, () => this.startHostQuestion(nextIdx));
         } else {
           this.startHostQuestion(nextIdx);
         }
@@ -1841,7 +2124,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         const q = g.questions[g.currentIndex];
         const isCorrect = optionIndex === q.correctIndex;
         State.liveGame.lastResult = isCorrect ? 'correct' : 'wrong';
-        SoundFX.play(isCorrect ? 'correct' : 'wrong');
+        SoundFX.play(isCorrect ? (g.gameMode === 'tower' ? 'laser' : g.gameMode === 'race' ? 'boost' : 'correct') : 'wrong');
 
         if (State.liveGame.channel) {
           State.liveGame.channel.postMessage({
@@ -1854,13 +2137,14 @@ Return ONLY a valid JSON array of objects with this exact schema:
         App.render();
       },
 
-      /* ---------- SOLO TEST PLAY (WITH 3 BOT OPPONENTS) ---------- */
+      /* ---------- SOLO TEST PLAY (WITH 3 BOT OPPONENTS + ANIMATED MODES) ---------- */
       startSoloPlay(qSet) {
         if (!qSet || !qSet.questions || qSet.questions.length === 0) {
           showToast('Add at least 1 question first!', 'warn');
           return;
         }
         this.cleanup();
+        const mode = State.selectedGameMode || 'classic';
         const bots = [
           { uid: 'b1', name: NameGen.generate(), avatarUrl: AvatarEngine.toDataURL(AvatarEngine.randomConfig()), score: 0, streak: 0, bestStreak: 0, correctCount: 0 },
           { uid: 'b2', name: NameGen.generate(), avatarUrl: AvatarEngine.toDataURL(AvatarEngine.randomConfig()), score: 0, streak: 0, bestStreak: 0, correctCount: 0 },
@@ -1870,9 +2154,11 @@ Return ONLY a valid JSON array of objects with this exact schema:
           code: 'SOLO',
           isHost: false,
           isSolo: true,
+          gameMode: mode,
           channel: null,
           data: {
             title: qSet.title,
+            gameMode: mode,
             status: 'question',
             currentIndex: 0,
             questions: JSON.parse(JSON.stringify(qSet.questions))
@@ -1887,11 +2173,13 @@ Return ONLY a valid JSON array of objects with this exact schema:
           soloScore: 0,
           soloStreak: 0,
           soloBestStreak: 0,
-          soloCorrectCount: 0
+          soloCorrectCount: 0,
+          arcade: this.defaultArcadeState()
         };
 
         CutsceneEngine.play('intro', {
           title: qSet.title,
+          gameMode: mode,
           avatars: [State.studentProfile.avatarUrl, ...bots.map((b) => b.avatarUrl)]
         }, () => {
           State.view = 'solo-play';
@@ -1907,6 +2195,11 @@ Return ONLY a valid JSON array of objects with this exact schema:
         State.liveGame.hasAnswered = false;
         State.liveGame.selectedOption = null;
         State.liveGame.lastResult = null;
+        State.liveGame.arcade.wave = index + 1;
+        State.liveGame.arcade.laserActive = false;
+        State.liveGame.arcade.vaultPending = false;
+        State.liveGame.arcade.vaultPicked = false;
+        State.liveGame.arcade.vaultRewardText = '';
         const limit = g.questions[index]?.timeLimit || 10;
         App.render();
         this.startLocalCountdown(limit, false, true);
@@ -1920,8 +2213,13 @@ Return ONLY a valid JSON array of objects with this exact schema:
         }
         const g = State.liveGame.data;
         const q = g.questions[g.currentIndex];
+        const mode = g.gameMode || 'classic';
         const isFinal = g.currentIndex === g.questions.length - 1 && g.questions.length > 1;
-        const multiplier = isFinal ? 2 : 1;
+        let multiplier = isFinal ? 2 : 1;
+        if (State.liveGame.arcade.nextDouble) {
+          multiplier *= 2;
+          State.liveGame.arcade.nextDouble = false;
+        }
 
         State.liveGame.hasAnswered = true;
         State.liveGame.selectedOption = optionIndex;
@@ -1934,26 +2232,70 @@ Return ONLY a valid JSON array of objects with this exact schema:
           State.liveGame.soloCorrectCount++;
           State.liveGame.soloScore += ((q.points || 1000) + speedBonus) * multiplier;
           State.liveGame.lastResult = 'correct';
-          SoundFX.play('correct');
+
+          if (mode === 'tower') {
+            State.liveGame.arcade.slimesDefeated++;
+            State.liveGame.arcade.castleHp = Math.min(100, State.liveGame.arcade.castleHp + 10);
+            State.liveGame.arcade.laserActive = true;
+            State.liveGame.arcade.lastEvent = '⚡ DIRECT HIT! Turret zapped the slime wave!';
+            SoundFX.play('laser');
+          } else if (mode === 'race') {
+            State.liveGame.arcade.lastEvent = '🔥 TURBO BOOST! Your kart rockets ahead!';
+            SoundFX.play('boost');
+          } else if (mode === 'vault') {
+            State.liveGame.arcade.vaultPending = true;
+            State.liveGame.arcade.lastEvent = '💎 PICK A PIXEL CHEST FOR BONUS LOOT!';
+            SoundFX.play('correct');
+          } else {
+            SoundFX.play('correct');
+          }
         } else {
-          State.liveGame.soloStreak = 0;
+          if (State.liveGame.arcade.shieldActive) {
+            State.liveGame.arcade.shieldActive = false;
+            State.liveGame.arcade.lastEvent = '🛡️ GOLDEN SHIELD BLOCKED STREAK LOSS!';
+          } else {
+            State.liveGame.soloStreak = 0;
+            if (mode === 'tower') {
+              State.liveGame.arcade.castleHp = Math.max(10, State.liveGame.arcade.castleHp - 20);
+              State.liveGame.arcade.lastEvent = '💥 Ouch! Slimes damaged the castle (-20 HP)!';
+            } else if (mode === 'race') {
+              State.liveGame.arcade.lastEvent = '🍌 Spin-out! Answer next to regain turbo!';
+            }
+          }
           State.liveGame.lastResult = 'wrong';
           SoundFX.play('wrong');
         }
 
-        // Update bot opponents
         State.liveGame.bots.forEach((b) => {
           if (Math.random() < 0.7) {
             b.streak++;
             b.bestStreak = Math.max(b.bestStreak, b.streak);
             b.correctCount++;
-            b.score += ((q.points || 1000) + Math.floor(Math.random() * 420)) * multiplier;
+            b.score += ((q.points || 1000) + Math.floor(Math.random() * 420)) * (isFinal ? 2 : 1);
           } else {
             b.streak = 0;
           }
         });
 
         g.status = 'reveal';
+        App.render();
+      },
+
+      pickVaultChest(chestIdx) {
+        if (!State.liveGame.arcade.vaultPending || State.liveGame.arcade.vaultPicked) return;
+        State.liveGame.arcade.vaultPicked = true;
+        State.liveGame.arcade.vaultPending = false;
+        SoundFX.play('chest');
+
+        const rewards = [
+          { label: '+500 BONUS GOLD! 💰', fn: () => { State.liveGame.soloScore += 500; } },
+          { label: '2X NEXT QUESTION BOOST! ⚡', fn: () => { State.liveGame.arcade.nextDouble = true; } },
+          { label: 'GOLDEN STREAK SHIELD! 🛡️', fn: () => { State.liveGame.arcade.shieldActive = true; } }
+        ];
+        const chosen = rewards[(chestIdx + Math.floor(Math.random() * 3)) % rewards.length];
+        chosen.fn();
+        State.liveGame.arcade.vaultRewardText = chosen.label;
+        showToast(`Chest #${chestIdx + 1}: ${chosen.label}`, 'success');
         App.render();
       },
 
@@ -1964,6 +2306,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         if (nextIdx >= g.questions.length) {
           CutsceneEngine.play('drumroll', {}, () => {
             g.status = 'finished';
+            State.recordGameScores(getSoloCombinedStandings(), g.title || 'Solo Arcade', getGameModeMeta(g.gameMode).name);
             SoundFX.play('fanfare');
             launchConfetti();
             App.render();
@@ -1983,10 +2326,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
             subtext: `${State.studentProfile.name} is unstoppable!`
           }, () => this.startSoloQuestion(nextIdx));
         } else if (total >= 4 && nextIdx === Math.floor(total / 2)) {
-          CutsceneEngine.play('halfway', {
-            leaderName: leader?.name,
-            leaderAvatar: leader?.avatarUrl
-          }, () => this.startSoloQuestion(nextIdx));
+          CutsceneEngine.play('halfway', { leaderName: leader?.name, leaderAvatar: leader?.avatarUrl }, () => this.startSoloQuestion(nextIdx));
         } else {
           this.startSoloQuestion(nextIdx);
         }
@@ -2007,18 +2347,13 @@ Return ONLY a valid JSON array of objects with this exact schema:
         updateTimerUI();
         State.liveGame.localTimer = setInterval(() => {
           State.liveGame.timeLeft--;
-          if (State.liveGame.timeLeft <= 3 && State.liveGame.timeLeft > 0) {
-            SoundFX.play('tick');
-          }
+          if (State.liveGame.timeLeft <= 3 && State.liveGame.timeLeft > 0) SoundFX.play('tick');
           updateTimerUI();
           if (State.liveGame.timeLeft <= 0) {
             clearInterval(State.liveGame.localTimer);
             State.liveGame.localTimer = null;
-            if (isHostMode) {
-              this.revealHostAnswer();
-            } else if (isSoloMode && !State.liveGame.hasAnswered) {
-              this.submitSoloAnswer(-1);
-            }
+            if (isHostMode) this.revealHostAnswer();
+            else if (isSoloMode && !State.liveGame.hasAnswered) this.submitSoloAnswer(-1);
           }
         }, 1000);
       }
@@ -2055,7 +2390,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
                 <div class="text-3xl">👩‍🏫</div>
                 <div>
                   <div class="font-silk text-sm text-emerald-400">Logged in as Teacher</div>
-                  <div class="text-xs text-slate-300">Full access to Question Studio, Gemini AI Builder, Default Timers & GitHub Vault.</div>
+                  <div class="text-xs text-slate-300">Full access to Question Studio, Game Modes, Top Scorers, Gemini AI Scanner & GitHub Vault.</div>
                 </div>
               </div>
             `,
@@ -2070,7 +2405,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         openModal(
           '🔒 TEACHER MODE PASSWORD GATE',
           `
-            <p class="text-sm text-slate-300">Enter the Teacher Mode password to create questions, configure timers, use Gemini AI, and host live games.</p>
+            <p class="text-sm text-slate-300">Enter the Teacher Mode password to create questions, activate Game Modes, use Gemini AI, and host live games.</p>
             <div class="space-y-2 mt-3">
               <label class="block font-silk text-xs text-yellow-300">TEACHER PASSWORD</label>
               <input id="teacher-pwd-input" type="password" placeholder="Enter password..."
@@ -2129,33 +2464,155 @@ Return ONLY a valid JSON array of objects with this exact schema:
         }
       },
 
+      activateGameMode(modeId) {
+        if (!State.teacherUnlocked) {
+          closeModal();
+          showToast('Unlock Teacher Mode (password: Rocky) to activate Game Modes!', 'warn');
+          this.openAuthModal('studio');
+          return;
+        }
+        State.setGameMode(modeId);
+        const meta = getGameModeMeta(modeId);
+        SoundFX.play('join');
+        showToast(`Activated ${meta.icon} ${meta.name} Mode!`, 'success');
+        closeModal();
+        this.render();
+      },
+
       openExpansionHub() {
         SoundFX.play('click');
         openModal(
-          '🚀 BONQUIZ GAME MODES & ROADMAP',
+          '🚀 BONQUIZ ANIMATED GAME MODES',
           `
-            <p class="text-xs text-slate-300 mb-3">BonQuiz is built with a modular arcade engine so new classroom game modes can be plugged in seamlessly:</p>
+            <p class="text-xs text-slate-300 mb-3">
+              ${State.teacherUnlocked
+                ? 'Select any animated 32-bit arcade mode below to activate it for your next Live Hosted or Solo game!'
+                : 'Teachers can unlock Teacher Mode (password: Rocky) to activate any of these animated 32-bit arcade modes!'}
+            </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="pixel-box-sm bg-[#26224d] p-3 border-emerald-400">
-                <div class="font-silk text-xs text-emerald-400 mb-1">✅ CLASSIC ARCADE (LIVE)</div>
-                <p class="text-xs text-slate-300">Fast 10s countdowns, streak bonuses, 2X final boss round, cutscenes & victory podium.</p>
-              </div>
-              <div class="pixel-box-sm bg-[#161331] p-3 opacity-85">
-                <div class="font-silk text-xs text-yellow-300 mb-1">🏰 TOWER DEFENSE (NEXT)</div>
-                <p class="text-xs text-slate-400">Answer correctly to earn pixel tokens and deploy retro towers against waves of slimes.</p>
-              </div>
-              <div class="pixel-box-sm bg-[#161331] p-3 opacity-85">
-                <div class="font-silk text-xs text-pink-400 mb-1">🏎️ PIXEL GRAND PRIX (SOON)</div>
-                <p class="text-xs text-slate-400">Turbo boost your 32-bit kart down the race track with every correct answer streak.</p>
-              </div>
-              <div class="pixel-box-sm bg-[#161331] p-3 opacity-85">
-                <div class="font-silk text-xs text-sky-300 mb-1">💎 TREASURE VAULT (SOON)</div>
-                <p class="text-xs text-slate-400">Open pixel chests, swap gold, or shield your score in a Blooket-style classroom frenzy.</p>
-              </div>
+              ${GAME_MODES.map((m) => {
+                const isActive = State.selectedGameMode === m.id;
+                return `
+                  <div class="pixel-box-sm p-3.5 flex flex-col justify-between gap-3 ${isActive ? 'bg-[#2c255e] ring-2 ring-yellow-300' : 'bg-[#161331]'}">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-silk text-xs text-yellow-300">${m.icon} ${escapeHtml(m.name)}</span>
+                        <span class="font-silk text-[9px] px-1.5 py-0.5 rounded ${isActive ? 'bg-emerald-400 text-[#090814] font-bold' : 'bg-[#26224d] text-sky-300'}">
+                          ${isActive ? 'ACTIVE' : m.badge}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-300">${escapeHtml(m.desc)}</p>
+                    </div>
+                    <button onclick="App.activateGameMode('${m.id}')"
+                      class="pixel-btn w-full py-1.5 font-silk text-[11px] ${isActive ? 'bg-emerald-500 text-[#090814] font-bold' : 'bg-blue-600 text-white'}">
+                      ${isActive ? '✅ Active Mode' : (State.teacherUnlocked ? '⚡ Activate Mode' : '🔒 Unlock to Activate')}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
             </div>
           `,
-          `<button onclick="closeModal()" class="pixel-btn bg-blue-600 text-white px-4 py-2 font-silk text-xs">Awesome!</button>`
+          `<button onclick="closeModal()" class="pixel-btn bg-[#26224d] text-slate-300 px-4 py-2 font-silk text-xs">Close</button>`
         );
+      },
+
+      /* ---------- ANIMATED GAME MODE STAGE RENDERER ---------- */
+      renderAnimatedModeStage(modeId, playersList, isSolo) {
+        if (!modeId || modeId === 'classic') return '';
+        const arc = State.liveGame.arcade || {};
+        const sorted = [...(playersList || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+
+        if (modeId === 'tower') {
+          const hp = Math.max(0, Math.min(100, arc.castleHp ?? 100));
+          return `
+            <div class="pixel-box bg-gradient-to-r from-[#172554] via-[#1e1b4b] to-[#3b0764] p-4 space-y-2.5 overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-silk text-xs">
+                <span class="text-yellow-300">🏰 TOWER DEFENSE • WAVE ${arc.wave || 1}</span>
+                <span class="text-emerald-300">👾 SLIMES ZAPPED: ${arc.slimesDefeated || 0}</span>
+                <span class="text-rose-300">❤️ CASTLE HP: ${hp}%</span>
+              </div>
+              <div class="relative h-20 pixel-box-sm bg-[#0f172a] flex items-center justify-between px-4 overflow-hidden">
+                <div class="flex items-center gap-2 z-10">
+                  <span class="text-4xl">🏰</span>
+                  <span class="text-2xl">🔫</span>
+                </div>
+                ${arc.laserActive ? `
+                  <div class="absolute left-24 top-1/2 -translate-y-1/2 h-2 w-40 bg-yellow-300 shadow-[0_0_16px_#facc15] rounded animate-laser"></div>
+                ` : ''}
+                <div class="flex items-center gap-4 z-10">
+                  <span class="text-3xl animate-pixel-bounce">👾</span>
+                  <span class="text-2xl animate-bounce">🟢</span>
+                  <span class="text-3xl animate-pixel-bounce">👾</span>
+                </div>
+              </div>
+              <div class="w-full h-2.5 bg-[#090814] rounded overflow-hidden">
+                <div class="h-full ${hp > 45 ? 'bg-emerald-400' : 'bg-rose-500'} transition-all duration-300" style="width:${hp}%"></div>
+              </div>
+              <div class="text-center font-silk text-[11px] text-sky-200">${escapeHtml(arc.lastEvent || 'Answer correctly to fire pixel lasers!')}</div>
+            </div>
+          `;
+        }
+
+        if (modeId === 'race') {
+          const maxScore = Math.max(3000, ...sorted.map((p) => p.score || 0));
+          const racers = sorted.slice(0, 4);
+          return `
+            <div class="pixel-box bg-[#161331] p-4 space-y-2.5">
+              <div class="flex items-center justify-between font-silk text-xs">
+                <span class="text-pink-400">🏎️ PIXEL GRAND PRIX</span>
+                <span class="text-yellow-300">🏁 FINISH LINE</span>
+              </div>
+              <div class="space-y-2">
+                ${racers.map((r, i) => {
+                  const pct = Math.min(86, Math.max(4, Math.round(((r.score || 0) / maxScore) * 86)));
+                  return `
+                    <div class="relative h-10 pixel-box-sm bg-[#1f2937] race-lane-bg flex items-center px-2 overflow-hidden">
+                      <div class="absolute right-2 top-0 bottom-0 w-2 bg-white/80"></div>
+                      <div class="flex items-center gap-1.5 transition-all duration-700 ease-out" style="margin-left:${pct}%">
+                        <span class="text-lg">🏎️</span>
+                        <img src="${r.avatarUrl}" class="w-6 h-6 pixelated" />
+                        <span class="font-silk text-[10px] bg-[#090814]/80 px-1.5 py-0.5 rounded text-yellow-300 whitespace-nowrap">${escapeHtml(r.name.slice(0, 12))}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="text-center font-silk text-[11px] text-pink-200">${escapeHtml(arc.lastEvent || 'Answer fast for a TURBO BOOST!')}</div>
+            </div>
+          `;
+        }
+
+        if (modeId === 'vault') {
+          return `
+            <div class="pixel-box bg-gradient-to-r from-[#2e1065] via-[#1d1a3b] to-[#451a03] p-4 space-y-3 text-center">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-silk text-xs">
+                <span class="text-yellow-300">💎 TREASURE VAULT</span>
+                <span class="text-sky-300">
+                  ${arc.shieldActive ? '🛡️ SHIELD READY ' : ''}${arc.nextDouble ? '⚡ 2X NEXT READY' : '✨ ANSWER TO UNLOCK CHESTS'}
+                </span>
+              </div>
+              ${isSolo && arc.vaultPending ? `
+                <div class="space-y-2">
+                  <div class="font-pixel text-xs text-yellow-300 animate-pulse">🎁 PICK A TREASURE CHEST!</div>
+                  <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                    ${[0, 1, 2].map((idx) => `
+                      <button onclick="GameEngine.pickVaultChest(${idx})"
+                        class="pixel-btn bg-amber-400 text-[#090814] py-3 flex-col font-silk text-xs font-bold animate-chest-wiggle">
+                        <span class="text-2xl">🧰</span>
+                        <span>Chest #${idx + 1}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : `
+                <div class="font-silk text-xs text-amber-200">
+                  ${arc.vaultRewardText ? `🎉 UNLOCKED: ${escapeHtml(arc.vaultRewardText)}` : '🧰 Answer correctly to unlock animated pixel chests!'}
+                </div>
+              `}
+            </div>
+          `;
+        }
+        return '';
       },
 
       copyGameCode(code) {
@@ -2176,7 +2633,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         const g = State.liveGame.data;
         if (!g) return;
         const avatars = State.liveGame.players.map((p) => p.avatarUrl);
-        CutsceneEngine.play('intro', { title: g.title, avatars }, () => {
+        CutsceneEngine.play('intro', { title: g.title, gameMode: g.gameMode, avatars }, () => {
           GameEngine.startHostQuestion(0);
         });
       },
@@ -2184,20 +2641,25 @@ Return ONLY a valid JSON array of objects with this exact schema:
       /* ---------- HOME VIEW ---------- */
       viewHome() {
         const sp = State.studentProfile;
+        const activeMode = getGameModeMeta(State.selectedGameMode);
         return `
           <div class="space-y-8">
-            <!-- Hero Section -->
             <div class="pixel-box bg-gradient-to-br from-[#1d1a3b] via-[#261f52] to-[#1d1a3b] p-6 sm:p-8">
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div class="lg:col-span-7 space-y-4">
-                  <div class="inline-block px-3 py-1 pixel-box-sm bg-yellow-400 text-[#090814] font-silk text-xs font-bold">
-                    ★ 32-BIT CLASSROOM QUIZ ARCADE ★
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-block px-3 py-1 pixel-box-sm bg-yellow-400 text-[#090814] font-silk text-xs font-bold">
+                      ★ 32-BIT CLASSROOM QUIZ ARCADE ★
+                    </span>
+                    <span class="inline-block px-3 py-1 pixel-box-sm bg-[#26224d] text-emerald-300 font-silk text-xs">
+                      ${activeMode.icon} Mode: ${escapeHtml(activeMode.name)}
+                    </span>
                   </div>
                   <h1 class="font-pixel text-2xl sm:text-4xl text-yellow-400 leading-snug">
                     LEVEL UP LEARNING WITH <span class="text-pink-400">BONQUIZ!</span>
                   </h1>
                   <p class="text-slate-200 text-sm sm:text-base max-w-xl">
-                    Join live games with a Game Code, build your own 32-bit pixel hero, and battle through 10-second rounds, animated cutscenes, and double-points boss questions!
+                    Join live games with a Game Code, pick from ${AvatarEngine.presets.length} 32-bit pixel heroes, and battle through 10-second rounds, animated game modes, cutscenes, and double-points boss questions!
                   </p>
 
                   <!-- Join Game Form -->
@@ -2217,7 +2679,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                       </div>
                     </div>
 
-                    <!-- Student Name Option -->
                     <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
                       <div class="flex-1">
                         <label class="block text-[11px] font-silk text-slate-400 mb-1">PLAYER DISPLAY NAME</label>
@@ -2264,7 +2725,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
             <div class="space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="font-pixel text-sm sm:text-base text-yellow-400">🕹️ QUICK-PLAY ARCADE SETS</h2>
-                <span class="font-silk text-xs text-sky-300">Try Solo Test Play with animated bots & cutscenes!</span>
+                <span class="font-silk text-xs text-sky-300">Active Mode: ${activeMode.icon} ${escapeHtml(activeMode.name)}</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 ${State.questionSets.map((s) => `
@@ -2342,7 +2803,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <!-- Selected Avatar Preview -->
               <div class="lg:col-span-4 flex flex-col items-center pixel-box-sm bg-[#121026] p-6 space-y-4">
                 <div class="font-silk text-xs text-yellow-300">SELECTED HERO</div>
                 <div class="w-48 h-48 pixel-box-sm flex items-center justify-center" style="background:${selectedPreset.bg}">
@@ -2359,7 +2819,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                 </div>
               </div>
 
-              <!-- Scrollable Preset Avatar Gallery (28 Presets) -->
               <div class="lg:col-span-8 space-y-3">
                 <div class="flex items-center justify-between">
                   <span class="font-silk text-xs text-sky-300">📜 SCROLL TO BROWSE ALL ${AvatarEngine.presets.length} AVATARS</span>
@@ -2410,7 +2869,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         this.render();
       },
 
-      /* ---------- TEACHER STUDIO VIEW ---------- */
+      /* ---------- TEACHER STUDIO VIEW (BUILDER + TOP SCORERS + GAME MODE PICKER) ---------- */
       viewStudio() {
         if (!State.teacherUnlocked) {
           return `
@@ -2434,24 +2893,54 @@ Return ONLY a valid JSON array of objects with this exact schema:
         return `
           <div class="space-y-6">
             <!-- Studio Header Bar -->
-            <div class="pixel-box bg-[#1d1a3b] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="font-silk text-xs text-emerald-400">🏫 TEACHER STUDIO • UNLOCKED</div>
-                <h1 class="font-pixel text-base sm:text-xl text-yellow-400 mt-1">QUESTION SET BUILDER</h1>
+            <div class="pixel-box bg-[#1d1a3b] p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-silk text-xs text-emerald-400">🏫 TEACHER STUDIO • UNLOCKED</div>
+                  <h1 class="font-pixel text-base sm:text-xl text-yellow-400 mt-1">
+                    ${State.studioTab === 'leaderboard' ? 'ALL-TIME TOP SCORERS' : 'QUESTION SET BUILDER'}
+                  </h1>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="App.setStudioTab('builder')"
+                    class="pixel-btn px-3 py-2 font-silk text-xs ${State.studioTab === 'builder' ? 'bg-yellow-400 text-[#090814] font-bold ring-2 ring-white' : 'bg-[#26224d] text-slate-200'}">
+                    📝 Question Builder
+                  </button>
+                  <button onclick="App.setStudioTab('leaderboard')"
+                    class="pixel-btn px-3 py-2 font-silk text-xs ${State.studioTab === 'leaderboard' ? 'bg-yellow-400 text-[#090814] font-bold ring-2 ring-white' : 'bg-[#26224d] text-slate-200'}">
+                    🏆 Top Scorers (${State.hallOfFame.length})
+                  </button>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="App.createNewSet()" class="pixel-btn bg-blue-600 text-white px-3 py-2 font-silk text-xs">+ New Set</button>
-                <button onclick="App.openGeminiModal()" class="pixel-btn bg-gradient-to-r from-pink-600 to-purple-600 text-white px-3 py-2 font-silk text-xs">✨ Gemini AI Builder</button>
-                <button onclick="GitHubVault.pushSet(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-purple-700 text-white px-3 py-2 font-silk text-xs">🐙 Save to GitHub</button>
-                <button onclick="GameEngine.startSoloPlay(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-3 py-2 font-silk text-xs">▶ Solo Test</button>
-                <button onclick="GameEngine.hostGame(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">📡 Host Live</button>
+
+              <!-- Quick Game Mode Selector Bar -->
+              <div class="pixel-box-sm bg-[#121026] p-3 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-silk text-xs text-sky-300">🚀 ACTIVE GAME MODE:</span>
+                <div class="flex flex-wrap gap-1.5">
+                  ${GAME_MODES.map((m) => `
+                    <button onclick="App.activateGameMode('${m.id}')"
+                      class="pixel-btn px-2.5 py-1.5 font-silk text-[11px] ${State.selectedGameMode === m.id ? 'bg-emerald-500 text-[#090814] font-bold ring-2 ring-yellow-300' : 'bg-[#26224d] text-slate-300'}">
+                      ${m.icon} ${escapeHtml(m.name)}
+                    </button>
+                  `).join('')}
+                </div>
               </div>
+
+              ${State.studioTab === 'builder' ? `
+                <div class="flex flex-wrap gap-2 pt-2 border-t-2 border-[#322d63]">
+                  <button onclick="App.createNewSet()" class="pixel-btn bg-blue-600 text-white px-3 py-2 font-silk text-xs">+ New Set</button>
+                  <button onclick="App.openGeminiModal()" class="pixel-btn bg-gradient-to-r from-pink-600 to-purple-600 text-white px-3 py-2 font-silk text-xs">✨ Gemini AI Scanner</button>
+                  <button onclick="GitHubVault.pushSet(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-purple-700 text-white px-3 py-2 font-silk text-xs">🐙 Save to GitHub</button>
+                  <button onclick="GameEngine.startSoloPlay(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-3 py-2 font-silk text-xs">▶ Solo Test</button>
+                  <button onclick="GameEngine.hostGame(State.questionSets.find(s=>s.id===State.activeSetId))" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">📡 Host Live</button>
+                </div>
+              ` : ''}
             </div>
 
+            ${State.studioTab === 'leaderboard' ? this.viewTopScorers() : `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <!-- Left Sidebar: Sets & Questions List -->
+              <!-- Left Sidebar -->
               <div class="lg:col-span-4 space-y-4">
-                <!-- Set Selector -->
                 <div class="pixel-box bg-[#1d1a3b] p-4 space-y-3">
                   <div class="font-silk text-xs text-yellow-300">📚 YOUR QUESTION SETS (${State.questionSets.length})</div>
                   <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -2487,11 +2976,9 @@ Return ONLY a valid JSON array of objects with this exact schema:
                     </div>
                     <div>
                       <label class="block text-[10px] font-silk text-slate-400 mb-1">DEFAULT TIMER (SEC)</label>
-                      <div class="flex gap-1">
-                        <input id="set-default-timer-input" type="number" min="5" max="120" value="${activeSet.defaultTimer || 10}"
-                          onchange="App.updateSetDefaultTimer(this.value)"
-                          class="pixel-input w-full px-2 py-1.5 text-xs font-bold text-yellow-300" />
-                      </div>
+                      <input id="set-default-timer-input" type="number" min="5" max="120" value="${activeSet.defaultTimer || 10}"
+                        onchange="App.updateSetDefaultTimer(this.value)"
+                        class="pixel-input w-full px-2 py-1.5 text-xs font-bold text-yellow-300" />
                     </div>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
@@ -2533,14 +3020,12 @@ Return ONLY a valid JSON array of objects with this exact schema:
                       </div>
                     </div>
 
-                    <!-- Question Prompt -->
                     <div>
                       <label class="block font-silk text-xs text-sky-300 mb-1.5">QUESTION PROMPT</label>
                       <textarea rows="2" oninput="App.updateQuestionField('text', this.value)"
                         class="pixel-input w-full px-3 py-2.5 text-sm font-bold">${escapeHtml(q.text)}</textarea>
                     </div>
 
-                    <!-- Timer, Points & Media Type -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
                         <label class="block font-silk text-[11px] text-slate-300 mb-1">⏱ TIME LIMIT (SEC)</label>
@@ -2576,7 +3061,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                       </div>
                     ` : ''}
 
-                    <!-- Answer Choices -->
                     <div class="space-y-2.5">
                       <div class="font-silk text-xs text-yellow-300">ANSWER CHOICES (CLICK RADIO TO MARK CORRECT)</div>
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2602,7 +3086,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                       </div>
                     </div>
 
-                    <!-- Explanation -->
                     <div>
                       <label class="block font-silk text-[11px] text-slate-300 mb-1">💡 EXPLANATION (SHOWN AFTER REVEAL)</label>
                       <input type="text" value="${escapeHtml(q.explanation || '')}"
@@ -2619,8 +3102,178 @@ Return ONLY a valid JSON array of objects with this exact schema:
                 `}
               </div>
             </div>
+            `}
           </div>
         `;
+      },
+
+      setStudioTab(tab) {
+        SoundFX.play('click');
+        State.studioTab = tab;
+        this.render();
+      },
+
+      setLeaderboardSort(sortKey) {
+        SoundFX.play('click');
+        State.leaderboardSort = sortKey;
+        this.render();
+      },
+
+      viewTopScorers() {
+        const sortKey = State.leaderboardSort || 'totalPoints';
+        const sorted = [...State.hallOfFame].sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
+        const top3 = sorted.slice(0, 3);
+
+        return `
+          <div class="space-y-6">
+            <div class="pixel-box bg-[#1d1a3b] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-silk text-xs text-sky-300">SORT BY:</span>
+                ${[
+                  { id: 'totalPoints', label: '⭐ Total Points' },
+                  { id: 'bestScore', label: '🔥 Best Game' },
+                  { id: 'wins', label: '👑 Wins' },
+                  { id: 'bestStreak', label: '⚡ Best Streak' }
+                ].map((opt) => `
+                  <button onclick="App.setLeaderboardSort('${opt.id}')"
+                    class="pixel-btn px-2.5 py-1.5 font-silk text-[11px] ${sortKey === opt.id ? 'bg-blue-600 text-white ring-2 ring-yellow-300' : 'bg-[#26224d] text-slate-300'}">
+                    ${opt.label}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="App.exportHallOfFameCsv()" ${sorted.length === 0 ? 'disabled' : ''}
+                  class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-3 py-1.5 font-silk text-xs">
+                  ⬇ Export CSV
+                </button>
+                <button onclick="App.confirmResetHallOfFame()" ${sorted.length === 0 ? 'disabled' : ''}
+                  class="pixel-btn bg-rose-600 text-white px-3 py-1.5 font-silk text-xs">
+                  🗑 Reset Scores
+                </button>
+              </div>
+            </div>
+
+            ${sorted.length === 0 ? `
+              <div class="pixel-box bg-[#1d1a3b] p-10 text-center space-y-4">
+                <div class="text-5xl">🏆</div>
+                <h2 class="font-pixel text-base sm:text-lg text-yellow-400">NO GAME SCORES RECORDED YET</h2>
+                <p class="text-sm text-slate-300 max-w-md mx-auto">
+                  Finish any Live Hosted Game or Solo Test Play and every player's points, wins, and streaks will automatically appear here!
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                  <button onclick="GameEngine.startSoloPlay(State.questionSets.find(s=>s.id===State.activeSetId))"
+                    class="pixel-btn bg-amber-400 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">▶ Play a Solo Test Game</button>
+                  <button onclick="GameEngine.hostGame(State.questionSets.find(s=>s.id===State.activeSetId))"
+                    class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">📡 Host Live Game</button>
+                </div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                ${top3.map((p, idx) => {
+                  const medals = ['🥇 1ST PLACE', '🥈 2ND PLACE', '🥉 3RD PLACE'];
+                  const borders = ['border-yellow-400 bg-gradient-to-b from-[#2e2359] to-[#1d1a3b]', 'border-slate-300 bg-[#1d1a3b]', 'border-amber-600 bg-[#1d1a3b]'];
+                  return `
+                    <div class="pixel-box p-5 text-center space-y-2.5 ${borders[idx]}">
+                      <div class="font-pixel text-xs text-yellow-300">${medals[idx]}</div>
+                      <img src="${p.avatarUrl}" class="w-16 h-16 pixelated mx-auto animate-pixel-bounce" />
+                      <div class="font-display font-bold text-lg text-white truncate">${escapeHtml(p.name)}</div>
+                      <div class="font-pixel text-base text-emerald-400">${(p.totalPoints || 0).toLocaleString()} PTS</div>
+                      <div class="flex justify-center gap-3 font-silk text-[10px] text-sky-300">
+                        <span>👑 ${p.wins || 0} Wins</span>
+                        <span>🎮 ${p.gamesPlayed || 1} Games</span>
+                        <span>🔥 ${p.bestStreak || 0}x</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="pixel-box bg-[#1d1a3b] p-4 sm:p-5 overflow-x-auto">
+                <div class="font-silk text-xs text-yellow-300 mb-3">📊 ALL-TIME LEADING POINT EARNERS (${sorted.length} PLAYERS)</div>
+                <table class="w-full text-left border-collapse min-w-[600px]">
+                  <thead>
+                    <tr class="border-b-2 border-[#322d63] font-silk text-[11px] text-sky-300">
+                      <th class="py-2 px-2">RANK</th>
+                      <th class="py-2 px-2">PLAYER</th>
+                      <th class="py-2 px-2 text-right">TOTAL POINTS</th>
+                      <th class="py-2 px-2 text-right">BEST GAME</th>
+                      <th class="py-2 px-2 text-center">WINS</th>
+                      <th class="py-2 px-2 text-center">GAMES</th>
+                      <th class="py-2 px-2 text-center">BEST STREAK</th>
+                      <th class="py-2 px-2">LAST GAME</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#2a2554] text-sm">
+                    ${sorted.map((p, idx) => `
+                      <tr class="hover:bg-[#26224d]/70">
+                        <td class="py-2.5 px-2 font-pixel text-xs ${idx === 0 ? 'text-yellow-400' : idx === 1 ? 'text-slate-300' : idx === 2 ? 'text-amber-500' : 'text-slate-400'}">#${idx + 1}</td>
+                        <td class="py-2.5 px-2">
+                          <div class="flex items-center gap-2.5">
+                            <img src="${p.avatarUrl}" class="w-8 h-8 pixelated shrink-0" />
+                            <span class="font-bold text-white truncate max-w-[160px]">${escapeHtml(p.name)}</span>
+                          </div>
+                        </td>
+                        <td class="py-2.5 px-2 text-right font-silk text-xs text-emerald-400 font-bold">${(p.totalPoints || 0).toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-right font-silk text-xs text-yellow-300">${(p.bestScore || 0).toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-center font-silk text-xs text-amber-300">${p.wins || 0}</td>
+                        <td class="py-2.5 px-2 text-center font-silk text-xs text-slate-300">${p.gamesPlayed || 1}</td>
+                        <td class="py-2.5 px-2 text-center font-silk text-xs text-pink-300">${p.bestStreak || 0}x</td>
+                        <td class="py-2.5 px-2 text-xs text-slate-400 truncate max-w-[170px]">${escapeHtml(p.lastGameTitle || '-')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      exportHallOfFameCsv() {
+        if (!State.hallOfFame.length) return;
+        const headers = ['Rank', 'Player', 'Total Points', 'Best Game', 'Wins', 'Games Played', 'Best Streak', 'Last Game'];
+        const rows = [...State.hallOfFame]
+          .sort((a, b) => b.totalPoints - a.totalPoints)
+          .map((p, i) => [
+            i + 1,
+            `"${String(p.name || '').replace(/"/g, '""')}"`,
+            p.totalPoints || 0,
+            p.bestScore || 0,
+            p.wins || 0,
+            p.gamesPlayed || 0,
+            p.bestStreak || 0,
+            `"${String(p.lastGameTitle || '').replace(/"/g, '""')}"`
+          ].join(','));
+        const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'bonquiz-top-scorers.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        SoundFX.play('correct');
+        showToast('Exported Top Scorers CSV!', 'success');
+      },
+
+      confirmResetHallOfFame() {
+        SoundFX.play('click');
+        openModal(
+          '🗑 RESET ALL-TIME TOP SCORERS?',
+          `<p class="text-sm text-slate-300">This will clear all recorded player points, wins, and streaks from the Teacher Mode Top Scorers list. This cannot be undone.</p>`,
+          `
+            <button onclick="closeModal()" class="pixel-btn bg-[#26224d] text-slate-300 px-4 py-2 font-silk text-xs">Cancel</button>
+            <button onclick="App.resetHallOfFame()" class="pixel-btn bg-rose-600 text-white px-4 py-2 font-silk text-xs font-bold">Yes, Clear All Scores</button>
+          `
+        );
+      },
+
+      resetHallOfFame() {
+        State.hallOfFame = [];
+        State.saveHallOfFame();
+        closeModal();
+        SoundFX.play('click');
+        showToast('All-Time Top Scorers cleared.', 'info');
+        this.render();
       },
 
       selectSet(id) {
@@ -2773,38 +3426,61 @@ Return ONLY a valid JSON array of objects with this exact schema:
         State.saveSets();
       },
 
+      /* ---------- GEMINI AI SCANNER MODAL ---------- */
       openGeminiModal() {
         SoundFX.play('click');
+        State.aiUploadImages = [];
+        State.aiUploadNames = [];
         openModal(
-          '✨ GEMINI AI QUESTION BUILDER',
+          '✨ GEMINI AI CONTENT SCANNER & BUILDER',
           `
             <div class="space-y-3">
-              <p class="text-xs text-slate-300">Generate multiple-choice questions from a topic, a linked Google Slides / Docs worksheet URL, or pasted notes. Add a Gemini API key for live AI generation, or leave blank to use the built-in instant generator.</p>
+              <p class="text-xs text-slate-300">Link a <b>Google Slides deck</b>, a <b>Website URL</b>, or upload <b>Worksheets</b> (text or images). BonQuiz will scan the actual content and generate tailored questions!</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block font-silk text-[10px] text-yellow-300 mb-1">TOPIC / LESSON TITLE</label>
-                  <input id="ai-topic" type="text" placeholder="e.g. Photosynthesis, Fractions" class="pixel-input w-full px-3 py-2 text-xs" />
+                  <label class="block font-silk text-[10px] text-yellow-300 mb-1">TOPIC / FOCUS (OPTIONAL)</label>
+                  <input id="ai-topic" type="text" placeholder="e.g. Solar System, Fractions" class="pixel-input w-full px-3 py-2 text-xs" />
                 </div>
-                <div>
-                  <label class="block font-silk text-[10px] text-yellow-300 mb-1">GRADE LEVEL</label>
-                  <input id="ai-grade" type="text" value="Grades 5-8" class="pixel-input w-full px-3 py-2 text-xs" />
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div class="sm:col-span-2">
-                  <label class="block font-silk text-[10px] text-sky-300 mb-1">GOOGLE SLIDES / WORKSHEET LINK</label>
-                  <input id="ai-slides" type="url" placeholder="https://docs.google.com/presentation/d/..." class="pixel-input w-full px-3 py-2 text-xs" />
-                </div>
-                <div>
-                  <label class="block font-silk text-[10px] text-sky-300 mb-1"># OF QUESTIONS</label>
-                  <input id="ai-count" type="number" min="1" max="15" value="4" class="pixel-input w-full px-3 py-2 text-xs font-bold" />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-silk text-[10px] text-yellow-300 mb-1">GRADE LEVEL</label>
+                    <input id="ai-grade" type="text" value="Grades 5-8" class="pixel-input w-full px-2.5 py-2 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block font-silk text-[10px] text-yellow-300 mb-1"># QUESTIONS</label>
+                    <input id="ai-count" type="number" min="1" max="15" value="5" class="pixel-input w-full px-2.5 py-2 text-xs font-bold" />
+                  </div>
                 </div>
               </div>
-              <div>
-                <label class="block font-silk text-[10px] text-sky-300 mb-1">PASTE WORKSHEET NOTES OR UPLOAD .TXT/.MD</label>
-                <textarea id="ai-notes" rows="3" placeholder="Paste lesson text or key facts here..." class="pixel-input w-full px-3 py-2 text-xs"></textarea>
-                <input type="file" accept=".txt,.md,.csv" onchange="App.readWorksheetFile(this.files[0])" class="mt-1.5 text-xs text-slate-300" />
+
+              <div class="pixel-box-sm bg-[#121026] p-3 space-y-1.5">
+                <label class="block font-silk text-[10px] text-sky-300">📊 GOOGLE SLIDES OR GOOGLE DOCS LINK (PUBLIC / ANYONE WITH LINK)</label>
+                <div class="flex gap-2">
+                  <input id="ai-slides" type="url" placeholder="https://docs.google.com/presentation/d/..." class="pixel-input flex-1 px-3 py-2 text-xs" />
+                  <button type="button" onclick="App.previewScanUrl('slides')" class="pixel-btn bg-blue-600 text-white px-3 py-1.5 font-silk text-[10px] shrink-0">🔍 Scan</button>
+                </div>
               </div>
+
+              <div class="pixel-box-sm bg-[#121026] p-3 space-y-1.5">
+                <label class="block font-silk text-[10px] text-emerald-300">🌐 WEBSITE / ARTICLE URL</label>
+                <div class="flex gap-2">
+                  <input id="ai-website" type="url" placeholder="https://en.wikipedia.org/wiki/..." class="pixel-input flex-1 px-3 py-2 text-xs" />
+                  <button type="button" onclick="App.previewScanUrl('website')" class="pixel-btn bg-emerald-600 text-white px-3 py-1.5 font-silk text-[10px] shrink-0">🔍 Scan</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block font-silk text-[10px] text-sky-300">📄 UPLOAD WORKSHEETS (.TXT, .MD, .CSV, .HTML, OR WORKSHEET IMAGES) / SCANNED TEXT</label>
+                <textarea id="ai-notes" rows="4" placeholder="Scanned content from Google Slides, Websites, or uploaded worksheets will appear here. You can also paste text directly..." class="pixel-input w-full px-3 py-2 text-xs"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <input id="ai-files" type="file" multiple accept=".txt,.md,.csv,.html,.htm,.json,image/*"
+                    onchange="App.readWorksheetFiles(this.files)" class="text-xs text-slate-300 max-w-full" />
+                  <span id="ai-upload-badge" class="font-silk text-[10px] text-pink-300"></span>
+                </div>
+              </div>
+
+              <div id="ai-scan-status" class="hidden pixel-box-sm bg-[#161331] px-3 py-2 font-silk text-[11px] text-yellow-300"></div>
+
               <div>
                 <label class="block font-silk text-[10px] text-pink-300 mb-1">GEMINI API KEY (OPTIONAL — STORED LOCALLY)</label>
                 <input id="ai-key" type="password" value="${escapeHtml(State.geminiApiKey)}" placeholder="AIza..." class="pixel-input w-full px-3 py-2 text-xs" />
@@ -2813,33 +3489,93 @@ Return ONLY a valid JSON array of objects with this exact schema:
           `,
           `
             <button onclick="closeModal()" class="pixel-btn bg-[#26224d] text-slate-300 px-4 py-2 font-silk text-xs">Cancel</button>
-            <button id="ai-gen-btn" onclick="App.runGeminiBuilder()" class="pixel-btn bg-pink-600 text-white px-4 py-2 font-silk text-xs font-bold">✨ Generate Questions</button>
+            <button id="ai-gen-btn" onclick="App.runGeminiBuilder()" class="pixel-btn bg-pink-600 text-white px-4 py-2 font-silk text-xs font-bold">✨ Scan & Generate Questions</button>
           `
         );
       },
 
-      readWorksheetFile(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const el = document.getElementById('ai-notes');
-          if (el) el.value = String(e.target.result || '').slice(0, 5000);
-          showToast(`Loaded "${file.name}" into notes!`, 'success');
-        };
-        reader.readAsText(file);
+      setAiStatus(msg) {
+        const el = document.getElementById('ai-scan-status');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      },
+
+      async previewScanUrl(kind) {
+        const inputId = kind === 'slides' ? 'ai-slides' : 'ai-website';
+        const url = (document.getElementById(inputId)?.value || '').trim();
+        if (!url) {
+          showToast(`Paste a ${kind === 'slides' ? 'Google Slides/Docs' : 'Website'} URL first!`, 'warn');
+          return;
+        }
+        SoundFX.play('click');
+        this.setAiStatus(`⏳ Scanning ${kind === 'slides' ? 'Google Slides / Docs' : 'Website'} content...`);
+        const res = await GeminiBuilder.scanSourceUrl(url, kind === 'slides' ? 'Google Slides / Docs' : 'Website');
+        if (res.ok && res.text) {
+          const notesEl = document.getElementById('ai-notes');
+          if (notesEl) {
+            const prefix = notesEl.value.trim() ? notesEl.value.trim() + '\n\n' : '';
+            notesEl.value = `${prefix}[Scanned ${res.label}]\n${res.text}`.slice(0, 14000);
+          }
+          SoundFX.play('correct');
+          this.setAiStatus(`✅ Scanned ${res.text.length.toLocaleString()} characters from ${res.label}! Ready to generate questions.`);
+        } else {
+          SoundFX.play('warn');
+          this.setAiStatus(`⚠️ Could not directly read that URL (it may be private or block external fetch). Make sure Google Slides is set to "Anyone with the link can view", or paste/upload the worksheet above.`);
+        }
+      },
+
+      readWorksheetFiles(fileList) {
+        if (!fileList || fileList.length === 0) return;
+        const files = Array.from(fileList);
+        const notesEl = document.getElementById('ai-notes');
+        const badgeEl = document.getElementById('ai-upload-badge');
+        let loadedCount = 0;
+
+        files.forEach((file) => {
+          if (file.type && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              const dataUrl = String(e.target.result || '');
+              const base64 = dataUrl.split(',')[1];
+              if (base64) {
+                State.aiUploadImages.push({ mimeType: file.type, data: base64, name: file.name });
+                State.aiUploadNames.push(file.name);
+                if (badgeEl) badgeEl.textContent = `📎 ${State.aiUploadImages.length} worksheet image(s) attached`;
+                this.setAiStatus(`🖼️ Attached worksheet image "${file.name}" for Gemini visual scanning!`);
+              }
+            };
+            reader.readAsDataURL(file);
+          } else {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              const cleaned = GeminiBuilder.cleanExtractedText(String(e.target.result || '')).slice(0, 6000);
+              if (notesEl && cleaned) {
+                const prefix = notesEl.value.trim() ? notesEl.value.trim() + '\n\n' : '';
+                notesEl.value = `${prefix}[Worksheet: ${file.name}]\n${cleaned}`.slice(0, 14000);
+              }
+              loadedCount++;
+              this.setAiStatus(`📄 Scanned ${loadedCount} worksheet file(s) into content box!`);
+            };
+            reader.readAsText(file);
+          }
+        });
       },
 
       async runGeminiBuilder() {
         const btn = document.getElementById('ai-gen-btn');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating...'; }
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Scanning & Generating...'; }
         try {
           const qs = await GeminiBuilder.generate({
             apiKey: document.getElementById('ai-key')?.value || '',
             topic: document.getElementById('ai-topic')?.value || '',
             grade: document.getElementById('ai-grade')?.value || 'Grades 5-8',
-            count: Math.max(1, Math.min(15, parseInt(document.getElementById('ai-count')?.value, 10) || 4)),
+            count: Math.max(1, Math.min(15, parseInt(document.getElementById('ai-count')?.value, 10) || 5)),
             slidesUrl: document.getElementById('ai-slides')?.value || '',
-            notesText: document.getElementById('ai-notes')?.value || ''
+            websiteUrl: document.getElementById('ai-website')?.value || '',
+            notesText: document.getElementById('ai-notes')?.value || '',
+            images: State.aiUploadImages || [],
+            onProgress: (msg) => this.setAiStatus(msg)
           });
           const s = State.questionSets.find((x) => x.id === State.activeSetId);
           if (s && qs.length > 0) {
@@ -2847,14 +3583,14 @@ Return ONLY a valid JSON array of objects with this exact schema:
             State.editingQuestionIdx = s.questions.length - qs.length;
             State.saveSets();
             SoundFX.play('correct');
-            showToast(`Added ${qs.length} AI-generated question(s)!`, 'success');
+            showToast(`Added ${qs.length} content-based question(s)!`, 'success');
             closeModal();
             this.render();
           }
         } catch (err) {
           SoundFX.play('wrong');
           showToast(err.message || 'AI generation failed', 'error');
-          if (btn) { btn.disabled = false; btn.textContent = '✨ Generate Questions'; }
+          if (btn) { btn.disabled = false; btn.textContent = '✨ Scan & Generate Questions'; }
         }
       },
 
@@ -2923,7 +3659,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
               </div>
             </div>
 
-            <!-- Remote Files List -->
             <div class="pixel-box bg-[#1d1a3b] p-5 space-y-3">
               <div class="font-silk text-xs text-sky-300">📂 REMOTE .JSON SETS IN REPOSITORY (${State.githubFiles.length})</div>
               ${State.githubFiles.length === 0 ? `
@@ -2949,7 +3684,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
         State.saveGitHub();
       },
 
-      /* ---------- HOST LOBBY VIEW (WITH LIVE STUDENT NAME MODE CONTROL) ---------- */
+      /* ---------- HOST LOBBY VIEW (GAME MODE + LIVE STUDENT NAME MODE CONTROL) ---------- */
       viewHostLobby() {
         const g = State.liveGame.data;
         const players = State.liveGame.players;
@@ -2967,7 +3702,20 @@ Return ONLY a valid JSON array of objects with this exact schema:
                 <span class="text-[11px] text-slate-400 mt-1">Click code to copy • Open a new tab to test joining!</span>
               </div>
 
-              <!-- Teacher Student Name Mode Control (Available Once Game Code is Shared) -->
+              <!-- Game Mode Switcher in Lobby -->
+              <div class="max-w-2xl mx-auto pixel-box-sm bg-[#121026] p-3.5 space-y-2">
+                <div class="font-silk text-xs text-emerald-300">🚀 ACTIVE GAME MODE</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  ${GAME_MODES.map((m) => `
+                    <button onclick="App.activateGameMode('${m.id}')"
+                      class="pixel-btn py-2 px-2 font-silk text-[11px] ${g.gameMode === m.id ? 'bg-emerald-500 text-[#090814] font-bold ring-2 ring-yellow-300' : 'bg-[#26224d] text-slate-300'}">
+                      ${m.icon} ${escapeHtml(m.name.split(' ')[0])}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Teacher Student Name Mode Control -->
               <div class="max-w-xl mx-auto pixel-box-sm bg-[#121026] p-4 space-y-2.5">
                 <div class="font-silk text-xs text-yellow-300">🏷️ STUDENT NAME SETTING (LIVE LOBBY CONTROL)</div>
                 <div class="flex flex-col sm:flex-row gap-2">
@@ -3018,13 +3766,11 @@ Return ONLY a valid JSON array of objects with this exact schema:
                       <div class="font-bold text-xs text-white truncate w-full">${escapeHtml(p.name)}</div>
                       <div class="flex items-center justify-center gap-1 w-full pt-1">
                         <button onclick="GameEngine.togglePlayerNameMode('${escapeHtml(p.uid)}')"
-                          title="Switch between Own Name and Pregenerated Name"
                           class="pixel-btn px-2 py-1 font-silk text-[10px] ${p.usePregen ? 'bg-purple-600 text-white' : 'bg-blue-600 text-white'}">
                           ${p.usePregen ? '🎲 Pregen' : '✏️ Own'}
                         </button>
                         ${p.usePregen ? `
                           <button onclick="GameEngine.rerollPlayerPregenName('${escapeHtml(p.uid)}')"
-                            title="Re-roll Pregenerated Name"
                             class="pixel-btn bg-amber-400 text-[#090814] px-2 py-1 font-silk text-[10px]">
                             🔄
                           </button>` : ''}
@@ -3042,9 +3788,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
       viewHostGame() {
         const g = State.liveGame.data;
         if (!g) return '';
-        if (g.status === 'finished') {
-          return this.viewVictoryScreen(State.liveGame.players, false);
-        }
+        if (g.status === 'finished') return this.viewVictoryScreen(State.liveGame.players, false);
 
         const q = g.questions[g.currentIndex];
         const isFinal = g.currentIndex === g.questions.length - 1 && g.questions.length > 1;
@@ -3054,7 +3798,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
 
         return `
           <div class="max-w-5xl mx-auto space-y-5">
-            <!-- Top Status Bar -->
             <div class="pixel-box bg-[#1d1a3b] p-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <span class="px-3 py-1 pixel-box-sm bg-[#26224d] font-silk text-xs text-yellow-300">
@@ -3075,12 +3818,12 @@ Return ONLY a valid JSON array of objects with this exact schema:
               </div>
             </div>
 
-            <!-- Timer Progress Bar -->
+            ${this.renderAnimatedModeStage(g.gameMode, State.liveGame.players, false)}
+
             <div class="w-full h-3 bg-[#090814] rounded overflow-hidden border-2 border-[#090814]">
               <div id="live-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-1000" style="width:100%"></div>
             </div>
 
-            <!-- Question Display -->
             <div class="pixel-box bg-[#1d1a3b] p-6 sm:p-8 text-center space-y-4">
               <h2 class="font-display font-bold text-xl sm:text-3xl text-white">${escapeHtml(q.text)}</h2>
               ${renderQuestionMedia(q)}
@@ -3091,7 +3834,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
               ` : ''}
             </div>
 
-            <!-- Options Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               ${q.options.map((opt, idx) => {
                 const isCorrect = idx === q.correctIndex;
@@ -3116,9 +3858,10 @@ Return ONLY a valid JSON array of objects with this exact schema:
         const me = State.liveGame.players.find((p) => p.uid === State.studentProfile.uid);
         const displayName = me?.name || State.studentProfile.name;
         const usingPregen = me ? !!me.usePregen : !!g?.options?.pregenOnly;
+        const modeMeta = getGameModeMeta(g?.gameMode || 'classic');
         return `
           <div class="max-w-xl mx-auto pixel-box bg-[#1d1a3b] p-8 text-center space-y-5">
-            <div class="font-silk text-xs text-sky-300">CONNECTED TO ROOM ${State.liveGame.code}</div>
+            <div class="font-silk text-xs text-sky-300">CONNECTED TO ROOM ${State.liveGame.code} • ${modeMeta.icon} ${escapeHtml(modeMeta.name)}</div>
             <img src="${State.studentProfile.avatarUrl}" class="w-28 h-28 pixelated animate-pixel-bounce mx-auto" />
             <h1 class="font-pixel text-lg sm:text-2xl text-yellow-400">YOU'RE IN!</h1>
             <div class="space-y-1.5">
@@ -3139,9 +3882,8 @@ Return ONLY a valid JSON array of objects with this exact schema:
       viewStudentGame() {
         const g = State.liveGame.data;
         if (!g) return '';
-        if (g.status === 'finished') {
-          return this.viewVictoryScreen(State.liveGame.players, false);
-        }
+        if (g.status === 'finished') return this.viewVictoryScreen(State.liveGame.players, false);
+
         const q = g.questions[g.currentIndex];
         const me = State.liveGame.players.find((p) => p.uid === State.studentProfile.uid);
         const btnColors = ['bg-rose-600 text-white', 'bg-blue-600 text-white', 'bg-amber-400 text-[#090814]', 'bg-emerald-500 text-[#090814]'];
@@ -3159,6 +3901,8 @@ Return ONLY a valid JSON array of objects with this exact schema:
               </div>
               <div class="font-pixel text-base text-yellow-400">⏱ <span id="live-timer-value">${State.liveGame.timeLeft}s</span></div>
             </div>
+
+            ${this.renderAnimatedModeStage(g.gameMode, State.liveGame.players, false)}
 
             <div class="pixel-box bg-[#1d1a3b] p-6 text-center space-y-3">
               <div class="font-silk text-xs text-sky-300">QUESTION ${g.currentIndex + 1} / ${g.questions.length}</div>
@@ -3195,9 +3939,8 @@ Return ONLY a valid JSON array of objects with this exact schema:
       viewSoloPlay() {
         const g = State.liveGame.data;
         if (!g) return '';
-        if (g.status === 'finished') {
-          return this.viewVictoryScreen(getSoloCombinedStandings(), true);
-        }
+        if (g.status === 'finished') return this.viewVictoryScreen(getSoloCombinedStandings(), true);
+
         const q = g.questions[g.currentIndex];
         const isFinal = g.currentIndex === g.questions.length - 1 && g.questions.length > 1;
         const btnColors = ['bg-rose-600 text-white', 'bg-blue-600 text-white', 'bg-amber-400 text-[#090814]', 'bg-emerald-500 text-[#090814]'];
@@ -3205,7 +3948,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
 
         return `
           <div class="max-w-4xl mx-auto space-y-5">
-            <!-- Top Solo HUD -->
             <div class="pixel-box bg-[#1d1a3b] p-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <img src="${State.studentProfile.avatarUrl}" class="w-11 h-11 pixelated" />
@@ -3223,18 +3965,17 @@ Return ONLY a valid JSON array of objects with this exact schema:
               </div>
             </div>
 
-            <!-- Timer Bar -->
+            ${this.renderAnimatedModeStage(g.gameMode, getSoloCombinedStandings(), true)}
+
             <div class="w-full h-3 bg-[#090814] rounded overflow-hidden border-2 border-[#090814]">
               <div id="live-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-1000" style="width:100%"></div>
             </div>
 
-            <!-- Question Box -->
             <div class="pixel-box bg-[#1d1a3b] p-6 sm:p-8 text-center space-y-3">
               <h2 class="font-display font-bold text-xl sm:text-3xl text-white">${escapeHtml(q.text)}</h2>
               ${renderQuestionMedia(q)}
             </div>
 
-            <!-- Answer Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               ${q.options.map((opt, idx) => {
                 const isCorrect = idx === q.correctIndex;
@@ -3284,9 +4025,7 @@ Return ONLY a valid JSON array of objects with this exact schema:
                 <h1 class="font-pixel text-2xl sm:text-4xl text-yellow-400">VICTORY PODIUM!</h1>
               </div>
 
-              <!-- Podium Columns -->
               <div class="grid grid-cols-3 gap-3 sm:gap-5 items-end max-w-2xl mx-auto pt-4">
-                <!-- 2nd Place -->
                 <div class="animate-podium-2 flex flex-col items-center">
                   ${p2 ? `
                     <img src="${p2.avatarUrl}" class="w-16 h-16 sm:w-20 sm:h-20 pixelated mb-2" />
@@ -3299,7 +4038,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                   ` : ''}
                 </div>
 
-                <!-- 1st Place -->
                 <div class="animate-podium-1 flex flex-col items-center">
                   ${p1 ? `
                     <div class="text-3xl animate-bounce">👑</div>
@@ -3313,7 +4051,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                   ` : ''}
                 </div>
 
-                <!-- 3rd Place -->
                 <div class="animate-podium-3 flex flex-col items-center">
                   ${p3 ? `
                     <img src="${p3.avatarUrl}" class="w-14 h-14 sm:w-18 sm:h-18 pixelated mb-2" />
@@ -3327,7 +4064,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                 </div>
               </div>
 
-              <!-- Full Standings -->
               <div class="max-w-xl mx-auto pixel-box-sm bg-[#121026] p-4 text-left space-y-2">
                 <div class="font-silk text-xs text-sky-300 mb-2">📊 FINAL SCOREBOARD</div>
                 ${sorted.map((p, idx) => `
@@ -3342,7 +4078,6 @@ Return ONLY a valid JSON array of objects with this exact schema:
                 `).join('')}
               </div>
 
-              <!-- Action Buttons -->
               <div class="flex flex-wrap justify-center gap-3 pt-2">
                 <button onclick="launchConfetti(); SoundFX.play('fanfare');" class="pixel-btn bg-pink-600 text-white px-4 py-2.5 font-silk text-xs">🎆 Celebrate Again</button>
                 <button onclick="App.navigate('${isSolo ? 'home' : (State.liveGame.isHost ? 'studio' : 'home')}')"
@@ -3375,13 +4110,11 @@ Return ONLY a valid JSON array of objects with this exact schema:
         }
         root.innerHTML = html;
 
-        // Draw live avatar canvas if on avatar view
         if (State.view === 'avatar') {
           const canvas = document.getElementById('avatar-editor-canvas');
           if (canvas) AvatarEngine.draw(canvas, State.studentProfile.avatarCfg);
         }
 
-        // Highlight active nav button
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           const active = btn.getAttribute('data-nav') === State.view;
           btn.classList.toggle('ring-2', active);
