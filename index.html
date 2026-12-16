@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" a content="width=device-width, initial-scale=1.0" />
   <title>BonQuiz — 32-Bit Classroom Arcade</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2317,4 +2317,1088 @@ Return ONLY valid JSON matching the schema: an array of objects with:
                   ${activeMode.icon} ACTIVE MODE: ${activeMode.name.toUpperCase()}
                 </div>
                 <h1 class="font-pixel text-xl sm:text-3xl text-white leading-snug">
-                  JOIN A <span class="text-amber-3
+                  JOIN A <span class="text-amber-300">BonQuiz</span> BATTLE!
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300">
+                  Enter your teacher's 6-character Game Code below, sign in with your school name, and compete on the live 32-bit arcade leaderboard.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-xs font-silk text-cyan-300">GAME CODE</label>
+                    <input id="join-code-input" type="text" maxlength="8" placeholder="e.g. X7K9P2"
+                      class="w-full mt-1 px-4 py-3 rounded-lg bg-[#0b081b] border-3 border-[#05040d] text-amber-300 font-pixel text-sm uppercase tracking-widest focus:outline-none focus:border-cyan-400" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-silk text-cyan-300">YOUR SCHOOL NAME</label>
+                    <input id="join-name-input" type="text" value="${escapeHtml(State.profile.realName)}" placeholder="Your Name"
+                      class="w-full mt-1 px-4 py-3 rounded-lg bg-[#0b081b] border-3 border-[#05040d] text-white font-bold text-sm focus:outline-none focus:border-cyan-400" />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <button type="button" onclick="GameEngine.joinGame(document.getElementById('join-code-input').value, document.getElementById('join-name-input').value)"
+                    class="pixel-btn bg-gradient-to-r from-amber-400 to-orange-500 text-[#090814] font-pixel text-xs sm:text-sm px-6 py-3.5">
+                    🎮 JOIN GAME
+                  </button>
+                  <button type="button" onclick="App.openTeacherArea('studio')"
+                    class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-5 py-3.5 font-silk text-xs">
+                    🏫 TEACHER STUDIO
+                  </button>
+                </div>
+              </div>
+
+              <!-- Player Hero Card -->
+              <div class="lg:col-span-5 pixel-box p-6 flex flex-col justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <img src="${myAvatarUrl}" alt="${escapeHtml(myPreset.name)}" class="w-24 h-24 pixelated rounded-xl border-4 border-[#05040d] shadow-lg bg-[#0e0b20]" />
+                  <div class="min-w-0">
+                    <div class="font-silk text-xs text-fuchsia-300">YOUR 32-BIT HERO</div>
+                    <div class="font-pixel text-sm text-white truncate mt-1">${escapeHtml(State.profile.realName)}</div>
+                    <div class="text-xs text-amber-300 mt-1">Character: <b>${escapeHtml(myPreset.name)}</b></div>
+                    <div class="text-xs text-slate-400 mt-0.5">Fun Alias: ${escapeHtml(State.profile.funName)}</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" onclick="App.navigate('avatars')" class="pixel-btn bg-fuchsia-600 text-white py-3 font-silk text-xs">
+                    👾 Pick Avatar (28)
+                  </button>
+                  <button type="button" onclick="App.navigate('modes')" class="pixel-btn bg-cyan-500 text-[#090814] font-bold py-3 font-silk text-xs">
+                    🚀 Game Modes
+                  </button>
+                </div>
+
+                <div class="pixel-box-sm bg-[#100d24] p-3 flex items-center justify-between text-xs">
+                  <span class="text-slate-300">Teacher Mode Password:</span>
+                  <span class="font-pixel text-[10px] text-amber-300">Rocky</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick-Play Arcade Sets -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="font-pixel text-sm sm:text-base text-cyan-300">🕹️ QUICK-PLAY ARCADE SETS</h2>
+                <span class="text-xs text-slate-400">Default Timer: 10s • Animated Bots Included in Solo Play</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${State.questionSets.map(s => `
+                  <div class="pixel-box p-5 flex flex-col justify-between gap-4 hover:border-cyan-400 transition">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-silk text-[11px]">${escapeHtml(s.subject || 'General')}</span>
+                        <span class="text-xs text-amber-300 font-silk">⏱ ${Number(s.defaultTimer) || 10}s • ${s.questions.length} Qs</span>
+                      </div>
+                      <h3 class="font-display font-bold text-lg text-white mt-2">${escapeHtml(s.title)}</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="GameEngine.startSoloPlay(State.questionSets.find(x=>x.id==='${s.id}'))"
+                        class="pixel-btn flex-1 bg-amber-400 text-[#090814] font-bold py-2.5 font-silk text-xs">
+                        ▶ Solo Play
+                      </button>
+                      <button type="button" onclick="App.hostFromHome('${s.id}')"
+                        class="pixel-btn flex-1 bg-emerald-500 text-[#090814] font-bold py-2.5 font-silk text-xs">
+                        📡 Host Live
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      hostFromHome(setId) {
+        const s = State.questionSets.find(x => x.id === setId);
+        if (!s) return;
+        if (!State.teacherUnlocked) {
+          this.showTeacherPasswordModal('studio');
+          return;
+        }
+        GameEngine.hostGame(s);
+      },
+
+      /* ---------- VIEW: 28 PRESET AVATAR SELECTOR ---------- */
+      viewAvatars() {
+        const current = AvatarEngine.getPreset(State.profile.avatarId);
+        return `
+          <div class="space-y-5">
+            <div class="pixel-box p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <img src="${AvatarEngine.toDataURL(current, 96)}" class="w-20 h-20 pixelated rounded-xl border-4 border-amber-400 bg-[#0e0b20]" />
+                <div>
+                  <div class="font-pixel text-sm sm:text-base text-amber-300">CHOOSE YOUR 32-BIT AVATAR</div>
+                  <div class="text-sm text-slate-300 mt-1">Selected: <b class="text-white">${escapeHtml(current.name)}</b> (${escapeHtml(current.tag)}) • ${AvatarEngine.presets.length} Presets</div>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="App.pickRandomAvatar()" class="pixel-btn bg-fuchsia-600 text-white px-4 py-2.5 font-silk text-xs">
+                  🎲 Surprise Me
+                </button>
+                <button type="button" onclick="App.navigate('home')" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">
+                  ✅ Done
+                </button>
+              </div>
+            </div>
+
+            <div class="pixel-box p-4 sm:p-5 max-h-[62vh] overflow-y-auto">
+              <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-3">
+                ${AvatarEngine.presets.map(p => {
+                  const selected = p.id === State.profile.avatarId;
+                  return `
+                    <button type="button" onclick="App.selectAvatar('${p.id}')"
+                      class="pixel-box-sm p-3 flex flex-col items-center gap-2 transition hover:scale-105 ${selected ? 'bg-amber-400/20 border-amber-300 ring-2 ring-amber-300' : 'bg-[#120e28] hover:bg-[#1e1842]'}">
+                      <img src="${AvatarEngine.toDataURL(p, 80)}" alt="${escapeHtml(p.name)}" class="w-16 h-16 pixelated rounded-lg" />
+                      <div class="text-xs font-bold text-white text-center leading-tight">${escapeHtml(p.name)}</div>
+                      <span class="text-[10px] font-silk px-2 py-0.5 rounded bg-indigo-900/80 text-cyan-300">${escapeHtml(p.tag)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      selectAvatar(id) {
+        State.profile.avatarId = id;
+        persistProfile();
+        SoundFX.play('correct');
+        this.render();
+      },
+
+      pickRandomAvatar() {
+        const p = AvatarEngine.randomPreset();
+        this.selectAvatar(p.id);
+        showToast(`👾 Equipped ${p.name}!`, 'success');
+      },
+
+      /* ---------- VIEW: GAME MODES ---------- */
+      viewGameModes() {
+        return `
+          <div class="space-y-5">
+            <div class="pixel-box p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="font-pixel text-base sm:text-lg text-cyan-300">🚀 ANIMATED 32-BIT GAME MODES</h2>
+                <p class="text-sm text-slate-300 mt-1">Teachers can activate any animated game mode for Solo Play and Live Hosted Battles.</p>
+              </div>
+              <button type="button" onclick="App.navigate('home')" class="pixel-btn bg-indigo-600 text-white px-4 py-2.5 font-silk text-xs">← Back</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              ${GAME_MODES.map(m => {
+                const active = State.activeGameMode === m.id;
+                return `
+                  <div class="pixel-box p-6 flex flex-col justify-between gap-4 bg-gradient-to-br ${m.color} ${active ? 'ring-4 ring-amber-300' : ''}">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="text-4xl">${m.icon}</div>
+                      <span class="px-2.5 py-1 rounded bg-black/40 font-silk text-[10px] text-amber-300">${active ? '✅ ACTIVE' : m.badge}</span>
+                    </div>
+                    <div>
+                      <h3 class="font-pixel text-sm sm:text-base text-white">${m.name}</h3>
+                      <p class="text-sm text-white/90 mt-2">${m.desc}</p>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" onclick="App.activateGameMode('${m.id}')"
+                        class="pixel-btn flex-1 ${active ? 'bg-amber-300 text-[#090814]' : 'bg-white text-[#090814]'} font-bold py-2.5 font-silk text-xs">
+                        ${active ? '⭐ Mode Active' : '⚡ Activate Mode'}
+                      </button>
+                      <button type="button" onclick="App.activateAndPlayMode('${m.id}')"
+                        class="pixel-btn bg-[#090814] text-amber-300 px-4 py-2.5 font-silk text-xs">
+                        ▶ Test Play
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      activateGameMode(modeId) {
+        State.activeGameMode = modeId;
+        persistMode();
+        SoundFX.play('fanfare');
+        const m = GAME_MODES.find(x => x.id === modeId);
+        showToast(`${m?.icon || '🚀'} ${m?.name || modeId} activated!`, 'success');
+        this.render();
+      },
+
+      activateAndPlayMode(modeId) {
+        State.activeGameMode = modeId;
+        persistMode();
+        GameEngine.startSoloPlay(this.getActiveSet());
+      },
+
+      /* ---------- VIEW: TEACHER STUDIO + TOP SCORERS ---------- */
+      viewTeacherStudio() {
+        const activeSet = this.getActiveSet();
+        return `
+          <div class="space-y-5">
+            <!-- Studio Header -->
+            <div class="pixel-box p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-silk text-xs text-emerald-300">🔓 TEACHER MODE UNLOCKED (ROCKY)</div>
+                <h2 class="font-pixel text-base sm:text-lg text-amber-300 mt-1">🏫 TEACHER STUDIO</h2>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="State.teacherTab='sets'; App.render();"
+                  class="pixel-btn px-4 py-2 font-silk text-xs ${State.teacherTab === 'sets' ? 'bg-amber-400 text-[#090814] font-bold' : 'bg-slate-700 text-white'}">
+                  📝 Question Sets
+                </button>
+                <button type="button" onclick="State.teacherTab='topscorers'; App.render();"
+                  class="pixel-btn px-4 py-2 font-silk text-xs ${State.teacherTab === 'topscorers' ? 'bg-amber-400 text-[#090814] font-bold' : 'bg-slate-700 text-white'}">
+                  🏆 Top Scorers
+                </button>
+                <button type="button" onclick="App.navigate('modes')" class="pixel-btn bg-cyan-500 text-[#090814] font-bold px-4 py-2 font-silk text-xs">
+                  🚀 Game Modes
+                </button>
+                <button type="button" onclick="App.lockTeacherMode()" class="pixel-btn bg-rose-600 text-white px-4 py-2 font-silk text-xs">
+                  🔒 Lock
+                </button>
+              </div>
+            </div>
+
+            ${State.teacherTab === 'topscorers' ? this.viewTopScorersTab() : this.viewQuestionSetsTab(activeSet)}
+          </div>
+        `;
+      },
+
+      viewTopScorersTab() {
+        const sortKey = State.topScoreSort || 'totalPoints';
+        const sorted = [...State.allTimeScores].sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
+        return `
+          <div class="pixel-box p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-pixel text-sm sm:text-base text-amber-300">🏆 ALL-TIME TOP SCORERS</h3>
+                <p class="text-xs text-slate-300 mt-1">Leading point earners automatically recorded from all BonQuiz games.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select onchange="State.topScoreSort=this.value; App.render();"
+                  class="px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-xs text-white font-bold">
+                  <option value="totalPoints" ${sortKey === 'totalPoints' ? 'selected' : ''}>Sort: Total Points</option>
+                  <option value="bestGame" ${sortKey === 'bestGame' ? 'selected' : ''}>Sort: Best Game</option>
+                  <option value="wins" ${sortKey === 'wins' ? 'selected' : ''}>Sort: Wins</option>
+                  <option value="bestStreak" ${sortKey === 'bestStreak' ? 'selected' : ''}>Sort: Best Streak</option>
+                </select>
+                <button type="button" onclick="App.exportTopScorersCSV()" class="pixel-btn bg-cyan-500 text-[#090814] font-bold px-3 py-2 font-silk text-xs">
+                  📥 Export CSV
+                </button>
+                <button type="button" onclick="App.resetTopScorers()" class="pixel-btn bg-rose-600 text-white px-3 py-2 font-silk text-xs">
+                  🗑 Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b-2 border-indigo-500/40 font-silk text-xs text-cyan-300">
+                    <th class="py-2.5 px-3">RANK</th>
+                    <th class="py-2.5 px-3">PLAYER</th>
+                    <th class="py-2.5 px-3 text-right">TOTAL PTS</th>
+                    <th class="py-2.5 px-3 text-right">BEST GAME</th>
+                    <th class="py-2.5 px-3 text-right">WINS</th>
+                    <th class="py-2.5 px-3 text-right">BEST STREAK</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-indigo-900/60 text-sm">
+                  ${sorted.length ? sorted.map((p, idx) => `
+                    <tr class="${idx === 0 ? 'bg-amber-400/10' : 'hover:bg-white/5'}">
+                      <td class="py-3 px-3 font-pixel text-xs ${idx === 0 ? 'text-amber-300' : (idx === 1 ? 'text-slate-200' : (idx === 2 ? 'text-orange-400' : 'text-slate-400'))}">#${idx + 1}</td>
+                      <td class="py-3 px-3 flex items-center gap-2.5">
+                        <img src="${AvatarEngine.toDataURL(p.avatarId || 'av1', 48)}" class="w-8 h-8 pixelated rounded" />
+                        <span class="font-bold text-white">${escapeHtml(p.name)}</span>
+                      </td>
+                      <td class="py-3 px-3 text-right font-silk text-emerald-300">${(p.totalPoints || 0).toLocaleString()}</td>
+                      <td class="py-3 px-3 text-right text-slate-200">${(p.bestGame || 0).toLocaleString()}</td>
+                      <td class="py-3 px-3 text-right text-amber-300 font-bold">🏆 ${p.wins || 0}</td>
+                      <td class="py-3 px-3 text-right text-orange-300">🔥 ${p.bestStreak || 0}x</td>
+                    </tr>
+                  `).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-400">No scores recorded yet. Play a game to populate the leaderboard!</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      exportTopScorersCSV() {
+        const rows = [['Rank', 'Player', 'TotalPoints', 'BestGame', 'Wins', 'GamesPlayed', 'BestStreak']];
+        [...State.allTimeScores]
+          .sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0))
+          .forEach((p, i) => rows.push([i + 1, `"${p.name}"`, p.totalPoints, p.bestGame, p.wins, p.gamesPlayed, p.bestStreak]));
+        const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bonquiz-top-scorers.csv';
+        a.click();
+        showToast('📥 Exported Top Scorers CSV!', 'success');
+      },
+
+      resetTopScorers() {
+        State.allTimeScores = [];
+        persistLeaderboard();
+        showToast('Top Scorers cleared.', 'info');
+        this.render();
+      },
+
+      viewQuestionSetsTab(activeSet) {
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left Sidebar: Sets List -->
+            <div class="lg:col-span-4 pixel-box p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-silk text-xs text-cyan-300">MY QUESTION SETS</span>
+                <button type="button" onclick="App.createNewSet()" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-3 py-1.5 font-silk text-xs">
+                  + New Set
+                </button>
+              </div>
+              <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
+                ${State.questionSets.map(s => `
+                  <div onclick="State.activeSetId='${s.id}'; App.render();"
+                    class="pixel-box-sm p-3 cursor-pointer transition ${s.id === activeSet.id ? 'bg-indigo-700/80 border-amber-300' : 'bg-[#120e28] hover:bg-[#1c163d]'}">
+                    <div class="font-bold text-sm text-white truncate">${escapeHtml(s.title)}</div>
+                    <div class="text-xs text-slate-300 flex justify-between mt-1">
+                      <span>${escapeHtml(s.subject || 'General')}</span>
+                      <span class="text-amber-300">${s.questions.length} Qs • ${Number(s.defaultTimer) || 10}s</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Right Editor: Active Set -->
+            <div class="lg:col-span-8 pixel-box p-5 space-y-5">
+              <!-- Set Meta & Actions -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-5">
+                  <label class="text-[11px] font-silk text-amber-300">SET TITLE</label>
+                  <input type="text" value="${escapeHtml(activeSet.title)}"
+                    onchange="App.updateSetField('title', this.value)"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-white font-bold text-sm" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="text-[11px] font-silk text-cyan-300">SUBJECT</label>
+                  <input type="text" value="${escapeHtml(activeSet.subject || '')}"
+                    onchange="App.updateSetField('subject', this.value)"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-white text-sm" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="text-[11px] font-silk text-emerald-300">DEFAULT TIMER (s)</label>
+                  <input type="number" min="5" max="120" value="${Number(activeSet.defaultTimer) || 10}"
+                    onchange="App.updateDefaultTimer(this.value)"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-emerald-500 text-amber-300 font-bold text-sm" />
+                </div>
+              </div>
+
+              <!-- Action Bar -->
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="GameEngine.hostGame(App.getActiveSet())" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">
+                  📡 Host Live Game
+                </button>
+                <button type="button" onclick="GameEngine.startSoloPlay(App.getActiveSet())" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">
+                  ▶ Solo Test Play
+                </button>
+                <button type="button" onclick="App.openGeminiModal()" class="pixel-btn bg-gradient-to-r from-cyan-400 to-fuchsia-400 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">
+                  ✨ Gemini AI Builder
+                </button>
+                <button type="button" onclick="App.addQuestion()" class="pixel-btn bg-indigo-600 text-white px-4 py-2.5 font-silk text-xs">
+                  + Add Question
+                </button>
+                <button type="button" onclick="GitHubVault.pushSet('${activeSet.id}')" class="pixel-btn bg-slate-700 text-white px-3 py-2.5 font-silk text-xs">
+                  🐙 Save to GitHub
+                </button>
+              </div>
+
+              <!-- Questions List -->
+              <div class="space-y-4">
+                ${activeSet.questions.map((q, qIdx) => `
+                  <div class="pixel-box-sm bg-[#120e28] p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-pixel text-xs text-amber-300">Q${qIdx + 1}</span>
+                      <div class="flex items-center gap-2">
+                        <label class="text-[11px] text-slate-300">⏱ Timer:</label>
+                        <input type="number" min="5" max="120" value="${Number(q.timeLimit) || 10}"
+                          onchange="App.updateQuestion(${qIdx}, 'timeLimit', Number(this.value)||10)"
+                          class="w-16 px-2 py-1 rounded bg-[#0a0818] border border-indigo-500 text-amber-300 text-xs font-bold" />
+                        <button type="button" onclick="App.deleteQuestion(${qIdx})" class="pixel-btn bg-rose-600 text-white px-2.5 py-1 text-xs">🗑</button>
+                      </div>
+                    </div>
+
+                    <input type="text" value="${escapeHtml(q.prompt)}" placeholder="Enter question prompt..."
+                      onchange="App.updateQuestion(${qIdx}, 'prompt', this.value)"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0a0818] border-2 border-indigo-500/70 text-white font-bold text-sm" />
+
+                    <!-- Rich Media Attachment -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <select onchange="App.updateQuestion(${qIdx}, 'mediaType', this.value)"
+                        class="px-2.5 py-1.5 rounded bg-[#0a0818] border border-slate-600 text-xs text-cyan-300">
+                        <option value="none" ${q.mediaType === 'none' ? 'selected' : ''}>No Media</option>
+                        <option value="image" ${q.mediaType === 'image' ? 'selected' : ''}>🖼️ Image URL</option>
+                        <option value="audio" ${q.mediaType === 'audio' ? 'selected' : ''}>🔊 Audio URL</option>
+                        <option value="video" ${q.mediaType === 'video' ? 'selected' : ''}>🎬 YouTube / MP4</option>
+                      </select>
+                      <input type="url" value="${escapeHtml(q.mediaUrl || '')}" placeholder="Paste Image / Audio / Video URL..."
+                        onchange="App.updateQuestion(${qIdx}, 'mediaUrl', this.value)"
+                        class="sm:col-span-2 px-3 py-1.5 rounded bg-[#0a0818] border border-slate-600 text-xs text-white" />
+                    </div>
+
+                    <!-- 4 Answer Options -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${q.options.map((opt, oIdx) => `
+                        <div class="flex items-center gap-2 bg-[#1a1538] p-2 rounded-lg border ${Number(q.correctIndex) === oIdx ? 'border-emerald-400' : 'border-slate-700'}">
+                          <input type="radio" name="correct_${q.id}" ${Number(q.correctIndex) === oIdx ? 'checked' : ''}
+                            onchange="App.updateQuestion(${qIdx}, 'correctIndex', ${oIdx})" class="accent-emerald-400 w-4 h-4 cursor-pointer" />
+                          <input type="text" value="${escapeHtml(opt)}"
+                            onchange="App.updateOption(${qIdx}, ${oIdx}, this.value)"
+                            class="flex-1 bg-transparent text-xs sm:text-sm text-white focus:outline-none" />
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      createNewSet() {
+        const s = {
+          id: uid('set'),
+          title: 'New BonQuiz Set',
+          subject: 'General',
+          defaultTimer: 10,
+          author: 'Teacher Rocky',
+          questions: [
+            {
+              id: uid('q'),
+              prompt: 'Enter your first question here!',
+              options: ['Answer A', 'Answer B', 'Answer C', 'Answer D'],
+              correctIndex: 0,
+              timeLimit: 10,
+              mediaType: 'none',
+              mediaUrl: '',
+              explanation: ''
+            }
+          ]
+        };
+        State.questionSets.unshift(s);
+        State.activeSetId = s.id;
+        persistSets();
+        SoundFX.play('correct');
+        this.render();
+      },
+
+      updateSetField(field, val) {
+        const s = this.getActiveSet();
+        s[field] = val;
+        persistSets();
+      },
+
+      updateDefaultTimer(val) {
+        const sec = Math.max(5, Math.min(120, Number(val) || 10));
+        const s = this.getActiveSet();
+        s.defaultTimer = sec;
+        s.questions.forEach(q => { q.timeLimit = sec; });
+        persistSets();
+        showToast(`⏱ Updated default timer to ${sec}s for this set!`, 'success');
+        this.render();
+      },
+
+      addQuestion() {
+        const s = this.getActiveSet();
+        s.questions.push({
+          id: uid('q'),
+          prompt: 'New Question',
+          options: ['Choice A', 'Choice B', 'Choice C', 'Choice D'],
+          correctIndex: 0,
+          timeLimit: Number(s.defaultTimer) || 10,
+          mediaType: 'none',
+          mediaUrl: '',
+          explanation: ''
+        });
+        persistSets();
+        SoundFX.play('click');
+        this.render();
+      },
+
+      updateQuestion(qIdx, field, val) {
+        const s = this.getActiveSet();
+        if (!s.questions[qIdx]) return;
+        s.questions[qIdx][field] = val;
+        persistSets();
+        if (field === 'correctIndex' || field === 'mediaType') this.render();
+      },
+
+      updateOption(qIdx, oIdx, val) {
+        const s = this.getActiveSet();
+        if (!s.questions[qIdx]) return;
+        s.questions[qIdx].options[oIdx] = val;
+        persistSets();
+      },
+
+      deleteQuestion(qIdx) {
+        const s = this.getActiveSet();
+        if (s.questions.length <= 1) {
+          showToast('A set must have at least 1 question.', 'warn');
+          return;
+        }
+        s.questions.splice(qIdx, 1);
+        persistSets();
+        this.render();
+      },
+
+      /* ---------- VIEW: GITHUB VAULT ---------- */
+      viewGitHubVault() {
+        const cfg = State.githubCfg;
+        return `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <div class="pixel-box p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-pixel text-base text-cyan-300">🐙 GITHUB QUESTION SET VAULT</h2>
+                <button type="button" onclick="App.navigate('studio')" class="pixel-btn bg-indigo-600 text-white px-3 py-2 font-silk text-xs">← Studio</button>
+              </div>
+              <p class="text-sm text-slate-300">Push and pull your BonQuiz `.json` question sets directly to a GitHub repository, or use offline JSON Export/Import.</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-silk text-amber-300">GITHUB USERNAME / ORG</label>
+                  <input id="gh-owner" type="text" value="${escapeHtml(cfg.owner)}" placeholder="your-username"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-white text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-silk text-amber-300">REPOSITORY NAME</label>
+                  <input id="gh-repo" type="text" value="${escapeHtml(cfg.repo)}" placeholder="bonquiz-bank"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-white text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-silk text-cyan-300">BRANCH</label>
+                  <input id="gh-branch" type="text" value="${escapeHtml(cfg.branch || 'main')}"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-white text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-silk text-cyan-300">FOLDER PATH</label>
+                  <input id="gh-path" type="text" value="${escapeHtml(cfg.path || 'bonquiz-sets')}"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-white text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-silk text-rose-300">PERSONAL ACCESS TOKEN (FOR PUSHING)</label>
+                <input id="gh-token" type="password" value="${escapeHtml(cfg.token)}" placeholder="ghp_..."
+                  class="w-full mt-1 px-3 py-2 rounded-lg bg-[#0d0a1f] border-2 border-indigo-500 text-white text-sm" />
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" onclick="GitHubVault.saveConfig()" class="pixel-btn bg-indigo-600 text-white px-4 py-2.5 font-silk text-xs">💾 Save Config</button>
+                <button type="button" onclick="GitHubVault.pullSets()" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs">📥 Pull Sets from GitHub</button>
+                <label class="pixel-btn bg-amber-400 text-[#090814] font-bold px-4 py-2.5 font-silk text-xs cursor-pointer">
+                  📂 Import JSON
+                  <input type="file" accept=".json" onchange="GitHubVault.importJSON(this.files[0])" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="pixel-box p-5 space-y-3">
+              <div class="font-silk text-xs text-amber-300">LOCAL SETS READY TO PUSH OR EXPORT</div>
+              ${State.questionSets.map(s => `
+                <div class="pixel-box-sm bg-[#120e28] p-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm text-white">${escapeHtml(s.title)}</div>
+                    <div class="text-xs text-slate-400">${s.questions.length} Questions</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="GitHubVault.pushSet('${s.id}')" class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-3 py-1.5 font-silk text-xs">🚀 Push</button>
+                    <button type="button" onclick="GitHubVault.exportJSON('${s.id}')" class="pixel-btn bg-cyan-500 text-[#090814] font-bold px-3 py-1.5 font-silk text-xs">💾 Export</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- VIEW: HOST LOBBY (WITH LIVE STUDENT NAME MODE CONTROLS) ---------- */
+      viewHostLobby() {
+        const room = State.liveGame.room;
+        if (!room) return this.viewHome();
+        return `
+          <div class="max-w-5xl mx-auto space-y-5">
+            <!-- Shared Game Code Banner -->
+            <div class="pixel-box p-6 text-center space-y-4 bg-gradient-to-b from-[#251b5c] to-[#140f30]">
+              <div class="font-silk text-xs text-cyan-300 tracking-widest">SHARE THIS GAME CODE WITH STUDENTS</div>
+              <div class="flex items-center justify-center gap-3 flex-wrap">
+                <div class="font-pixel text-3xl sm:text-5xl text-amber-300 tracking-[0.2em] bg-[#0b081b] px-6 py-4 rounded-xl border-4 border-[#05040d]">
+                  ${escapeHtml(room.code)}
+                </div>
+                <button type="button" onclick="copyTextToClipboard('${room.code}')" class="pixel-btn bg-cyan-400 text-[#090814] font-bold px-4 py-3 font-silk text-xs">
+                  📋 Copy Code
+                </button>
+              </div>
+
+              <!-- Teacher Student Name Mode Controls (Available Once Code is Shared) -->
+              <div class="max-w-2xl mx-auto pixel-box-sm bg-[#100c24] p-4 space-y-3">
+                <div class="font-silk text-xs text-amber-300">🎭 STUDENT DISPLAY NAME MODE (LIVE CONTROL)</div>
+                <div class="flex flex-wrap justify-center gap-2">
+                  <button type="button" onclick="GameEngine.setRoomNameMode('own')"
+                    class="pixel-btn px-4 py-2 font-silk text-xs ${room.nameMode === 'own' ? 'bg-emerald-400 text-[#090814] font-bold ring-2 ring-white' : 'bg-slate-700 text-white'}">
+                    ✏️ Play as Own Name
+                  </button>
+                  <button type="button" onclick="GameEngine.setRoomNameMode('pregen')"
+                    class="pixel-btn px-4 py-2 font-silk text-xs ${room.nameMode === 'pregen' ? 'bg-fuchsia-400 text-[#090814] font-bold ring-2 ring-white' : 'bg-slate-700 text-white'}">
+                    🎲 Play as Pregenerated Name
+                  </button>
+                </div>
+                <div class="flex flex-wrap justify-center items-center gap-2 pt-1">
+                  <span class="font-silk text-[11px] text-cyan-300">GAME MODE:</span>
+                  ${GAME_MODES.map(m => `
+                    <button type="button" onclick="GameEngine.setRoomGameMode('${m.id}')"
+                      class="px-3 py-1 rounded-lg border-2 border-[#05040d] font-silk text-[11px] ${room.mode === m.id ? 'bg-amber-400 text-[#090814] font-bold' : 'bg-[#1f1942] text-slate-200'}">
+                      ${m.icon} ${m.name}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button type="button" onclick="GameEngine.addTestBot()" class="pixel-btn bg-indigo-600 text-white px-4 py-3 font-silk text-xs">
+                  🤖 + Add Test Bot
+                </button>
+                <button type="button" onclick="GameEngine.startHostGame()" class="pixel-btn bg-gradient-to-r from-emerald-400 to-cyan-400 text-[#090814] font-pixel text-xs sm:text-sm px-7 py-3.5">
+                  🚀 START BONQUIZ (${room.players.length} Players)
+                </button>
+              </div>
+            </div>
+
+            <!-- Joined Players Grid -->
+            <div class="pixel-box p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-silk text-xs text-cyan-300">LOBBY PLAYERS (${room.players.length})</span>
+                <span class="text-xs text-slate-400">Click ✏️/🎲 on any student to override individually</span>
+              </div>
+              ${room.players.length ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  ${room.players.map(p => `
+                    <div class="pixel-box-sm bg-[#120e28] p-3 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${p.avatarUrl}" class="w-10 h-10 pixelated rounded-lg shrink-0" />
+                        <div class="min-w-0">
+                          <div class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</div>
+                          <div class="text-[10px] text-slate-400 truncate">${p.nameMode === 'pregen' ? `Real: ${escapeHtml(p.realName)}` : 'Own Name'}</div>
+                        </div>
+                      </div>
+                      <div class="flex gap-1 shrink-0">
+                        <button type="button" onclick="GameEngine.toggleStudentNameMode('${p.id}')" title="Toggle Own/Pregen Name"
+                          class="px-2 py-1 rounded bg-indigo-700 text-white text-xs">${p.nameMode === 'pregen' ? '🎲' : '✏️'}</button>
+                        <button type="button" onclick="GameEngine.rerollStudentFunName('${p.id}')" title="Reroll Fun Name"
+                          class="px-2 py-1 rounded bg-fuchsia-700 text-white text-xs">🔄</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="text-center py-8 text-slate-400 text-sm">
+                  Waiting for students to join with code <b class="text-amber-300">${escapeHtml(room.code)}</b> — or click <b>+ Add Test Bot</b> to preview!
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- VIEW: HOST LIVE GAME ---------- */
+      viewHostGame() {
+        const g = State.liveGame.room;
+        if (!g) return this.viewHome();
+        const q = g.questions[g.currentIndex];
+        const letters = ['A', 'B', 'C', 'D'];
+        const btnColors = [
+          'bg-rose-600 text-white',
+          'bg-blue-600 text-white',
+          'bg-amber-400 text-[#090814]',
+          'bg-emerald-500 text-[#090814]'
+        ];
+        const answeredCount = g.players.filter(p => p.answeredIndex !== -1).length;
+
+        return `
+          <div class="max-w-5xl mx-auto space-y-4">
+            <!-- Header Bar -->
+            <div class="pixel-box p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="font-pixel text-xs text-amber-300">Q${g.currentIndex + 1}/${g.questions.length}</span>
+                <span class="font-silk text-xs text-cyan-300">Answered: ${answeredCount}/${g.players.length}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-32 sm:w-44 h-4 bg-[#0b081b] rounded-full border-2 border-[#05040d] overflow-hidden">
+                  <div id="live-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-500" style="width:100%"></div>
+                </div>
+                <span id="live-timer-value" class="font-pixel text-sm text-amber-300 w-12 text-right">${State.liveGame.timeLeft}s</span>
+                ${g.status === 'question' ? `
+                  <button type="button" onclick="GameEngine.revealHostAnswer()" class="pixel-btn bg-indigo-600 text-white px-3 py-1.5 font-silk text-xs">Reveal</button>
+                ` : `
+                  <button type="button" onclick="GameEngine.nextHostStep()" class="pixel-btn bg-amber-400 text-[#090814] font-bold px-4 py-2 font-silk text-xs">
+                    ${g.currentIndex + 1 >= g.questions.length ? '🏆 Show Podium' : 'Next ▶'}
+                  </button>
+                `}
+              </div>
+            </div>
+
+            ${this.renderModeArena(g)}
+
+            <!-- Question Card -->
+            <div class="pixel-box p-6 text-center space-y-3">
+              <h2 class="font-display font-bold text-xl sm:text-3xl text-white">${escapeHtml(q.prompt)}</h2>
+              ${this.renderQuestionMedia(q)}
+            </div>
+
+            <!-- Interactive Host Answer Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${q.options.map((opt, idx) => {
+                const isCorrect = idx === Number(q.correctIndex);
+                const revealMode = g.status === 'reveal';
+                const dim = revealMode && !isCorrect ? 'opacity-35' : '';
+                const ring = revealMode && isCorrect ? 'ring-4 ring-yellow-300 scale-[1.02]' : (State.liveGame.selectedOption === idx ? 'ring-4 ring-white' : '');
+                return `
+                  <button type="button" data-answer-mode="host" data-answer-idx="${idx}"
+                    onclick="GameEngine.submitHostBoardAnswer(${idx})" ${revealMode ? 'disabled' : ''}
+                    class="pixel-btn p-4 sm:p-5 flex items-center justify-between gap-3 text-left ${btnColors[idx]} ${dim} ${ring}">
+                    <span class="font-pixel text-xs sm:text-sm opacity-90">${letters[idx]}</span>
+                    <span class="font-display font-bold text-base sm:text-xl flex-1 text-left">${escapeHtml(opt)}</span>
+                    ${revealMode && isCorrect ? '<span class="text-2xl">✅</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${g.status === 'reveal' && State.liveGame.lastResult ? `
+              <div class="pixel-box p-4 text-center ${State.liveGame.lastResult === 'correct' ? 'bg-emerald-800/90' : 'bg-rose-800/90'}">
+                <span class="font-pixel text-xs sm:text-sm text-yellow-300">
+                  ${State.liveGame.lastResult === 'correct' ? '🎉 CORRECT ANSWER SELECTED!' : '💥 INCORRECT — CORRECT ANSWER HIGHLIGHTED ABOVE!'}
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      /* ---------- VIEW: STUDENT LIVE GAME ---------- */
+      viewStudentGame() {
+        const g = State.liveGame.room;
+        if (!g) return this.viewHome();
+        const me = g.players.find(p => p.id === State.liveGame.playerId);
+
+        if (g.status === 'lobby') {
+          return `
+            <div class="max-w-lg mx-auto pixel-box p-7 text-center space-y-4">
+              <div class="text-5xl animate-float">🎮</div>
+              <h2 class="font-pixel text-base sm:text-lg text-amber-300">YOU'RE IN THE LOBBY!</h2>
+              <p class="text-sm text-slate-300">Room Code: <b class="text-cyan-300">${escapeHtml(g.code)}</b></p>
+              <div class="pixel-box-sm bg-[#100c24] p-4 inline-flex items-center gap-3">
+                <img src="${me?.avatarUrl || AvatarEngine.toDataURL(State.profile.avatarId, 80)}" class="w-14 h-14 pixelated rounded-lg" />
+                <div class="text-left">
+                  <div class="font-bold text-white">${escapeHtml(me?.name || State.profile.realName)}</div>
+                  <div class="text-xs text-emerald-300">${g.nameMode === 'pregen' ? '🎲 Pregenerated Name Mode' : '✏️ Own Name Mode'}</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400">Waiting for your teacher to start the quiz...</p>
+            </div>
+          `;
+        }
+
+        if (g.status === 'finished') return this.viewVictoryScreen();
+
+        const q = g.questions[g.currentIndex];
+        const letters = ['A', 'B', 'C', 'D'];
+        const btnColors = [
+          'bg-rose-600 text-white',
+          'bg-blue-600 text-white',
+          'bg-amber-400 text-[#090814]',
+          'bg-emerald-500 text-[#090814]'
+        ];
+
+        return `
+          <div class="max-w-4xl mx-auto space-y-4">
+            <div class="pixel-box p-4 flex items-center justify-between gap-3">
+              <span class="font-pixel text-xs text-amber-300">Q${g.currentIndex + 1}/${g.questions.length}</span>
+              <span class="font-silk text-xs text-emerald-300">SCORE: ${(me?.score || 0).toLocaleString()}</span>
+              <span id="live-timer-value" class="font-pixel text-sm text-cyan-300">${State.liveGame.timeLeft}s</span>
+            </div>
+
+            ${this.renderModeArena(g)}
+
+            <div class="pixel-box p-5 text-center space-y-2">
+              <h2 class="font-display font-bold text-lg sm:text-2xl text-white">${escapeHtml(q.prompt)}</h2>
+              ${this.renderQuestionMedia(q)}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${q.options.map((opt, idx) => `
+                <button type="button" data-answer-mode="student" data-answer-idx="${idx}"
+                  onclick="GameEngine.submitStudentAnswer(${idx})" ${State.liveGame.hasAnswered || g.status === 'reveal' ? 'disabled' : ''}
+                  class="pixel-btn p-5 text-left justify-start ${btnColors[idx]} ${State.liveGame.selectedOption === idx ? 'ring-4 ring-white' : ''}">
+                  <span class="font-pixel text-xs">${letters[idx]}</span>
+                  <span class="font-display font-bold text-base sm:text-lg flex-1">${escapeHtml(opt)}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${State.liveGame.hasAnswered ? `
+              <div class="pixel-box p-4 text-center ${State.liveGame.lastResult === 'correct' ? 'bg-emerald-800/90' : 'bg-rose-800/90'}">
+                <div class="font-pixel text-sm text-amber-300">
+                  ${State.liveGame.lastResult === 'correct' ? '🎉 ANSWER LOCKED — GREAT JOB!' : '💥 ANSWER LOCKED!'}
+                </div>
+                <div class="text-xs text-slate-200 mt-1">Watch the teacher's screen for the next question!</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      /* ---------- VIEW: SOLO PLAY ---------- */
+      viewSoloPlay() {
+        const g = State.liveGame.room;
+        if (!g) return this.viewHome();
+        const q = g.questions[g.currentIndex];
+        const me = g.players[0];
+        const letters = ['A', 'B', 'C', 'D'];
+        const btnColors = [
+          'bg-rose-600 text-white',
+          'bg-blue-600 text-white',
+          'bg-amber-400 text-[#090814]',
+          'bg-emerald-500 text-[#090814]'
+        ];
+
+        return `
+          <div class="max-w-5xl mx-auto space-y-4">
+            <div class="pixel-box p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="font-pixel text-xs text-amber-300">Q${g.currentIndex + 1}/${g.questions.length}</span>
+                <span class="font-silk text-xs text-emerald-300">SCORE: ${(me?.score || 0).toLocaleString()}</span>
+                ${me?.streak >= 2 ? `<span class="font-silk text-xs text-orange-400">🔥 ${me.streak}x STREAK</span>` : ''}
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-28 sm:w-44 h-4 bg-[#0b081b] rounded-full border-2 border-[#05040d] overflow-hidden">
+                  <div id="live-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-500" style="width:100%"></div>
+                </div>
+                <span id="live-timer-value" class="font-pixel text-sm text-amber-300 w-10 text-right">${State.liveGame.timeLeft}s</span>
+              </div>
+            </div>
+
+            ${this.renderModeArena(g)}
+
+            <div class="pixel-box p-6 text-center space-y-3">
+              <h2 class="font-display font-bold text-xl sm:text-3xl text-white">${escapeHtml(q.prompt)}</h2>
+              ${this.renderQuestionMedia(q)}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${q.options.map((opt, idx) => {
+                const isCorrect = idx === Number(q.correctIndex);
+                const revealMode = g.status === 'reveal';
+                const dim = revealMode && !isCorrect ? 'opacity-40' : '';
+                const ring = revealMode && isCorrect ? 'ring-4 ring-yellow-300 scale-[1.02]' : (State.liveGame.selectedOption === idx ? 'ring-4 ring-white' : '');
+                return `
+                  <button type="button" data-answer-mode="solo" data-answer-idx="${idx}"
+                    onclick="GameEngine.submitSoloAnswer(${idx})" ${State.liveGame.hasAnswered ? 'disabled' : ''}
+                    class="pixel-btn p-5 text-left justify-start ${btnColors[idx]} ${dim} ${ring}">
+                    <span class="font-pixel text-xs">${letters[idx]}</span>
+                    <span class="font-display font-bold text-base sm:text-xl flex-1">${escapeHtml(opt)}</span>
+                    ${revealMode && isCorrect ? '<span class="text-xl">✅</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${g.status === 'reveal' ? `
+              <div class="pixel-box p-5 flex flex-col sm:flex-row items-center justify-between gap-4 ${State.liveGame.lastResult === 'correct' ? 'bg-emerald-800/90' : 'bg-rose-800/90'}">
+                <div class="text-left space-y-1">
+                  <div class="font-pixel text-base sm:text-lg text-yellow-300">
+                    ${State.liveGame.lastResult === 'correct' ? '🎉 CORRECT!' : (State.liveGame.selectedOption === -1 ? '⏱ TIME UP!' : '💥 NOT QUITE!')}
+                  </div>
+                  <div class="text-sm text-white">Correct Answer: <b>${escapeHtml(q.options[q.correctIndex])}</b></div>
+                  ${q.explanation ? `<div class="text-xs text-slate-200">💡 ${escapeHtml(q.explanation)}</div>` : ''}
+                </div>
+                <button type="button" onclick="GameEngine.nextSoloStep()"
+                  class="pixel-btn bg-yellow-400 text-[#090814] font-pixel text-xs px-5 py-3 font-bold shrink-0">
+                  ${g.currentIndex + 1 >= g.questions.length ? '🏆 Show Podium' : 'Next Question ▶'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      /* ---------- VIEW: GRAND ANIMATED VICTORY SCREEN ---------- */
+      viewVictoryScreen() {
+        const room = State.liveGame.room;
+        if (!room) return this.viewHome();
+        const sorted = [...(room.players || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const top3 = [sorted[1], sorted[0], sorted[2]]; // 2nd, 1st, 3rd podium order
+        const isSolo = State.liveGame.role === 'solo';
+
+        return `
+          <div class="max-w-4xl mx-auto space-y-6 text-center">
+            <div class="pixel-box p-6 sm:p-8 space-y-6 bg-gradient-to-b from-[#2b1c5e] via-[#181238] to-[#110d26]">
+              <div class="space-y-2">
+                <div class="text-4xl animate-bounce">🏆👑🎆</div>
+                <h2 class="font-pixel text-xl sm:text-3xl text-amber-300">VICTORY PODIUM!</h2>
+                <p class="text-sm text-cyan-300 font-silk">${escapeHtml(room.title)}</p>
+              </div>
+
+              <!-- 3-Tier Animated Podium -->
+              <div class="flex items-end justify-center gap-3 sm:gap-6 pt-4">
+                ${top3.map((p, slot) => {
+                  if (!p) return '';
+                  const rank = slot === 1 ? 1 : (slot === 0 ? 2 : 3);
+                  const hClass = rank === 1 ? 'h-36 bg-gradient-to-t from-amber-500 to-yellow-300 text-[#090814]' : (rank === 2 ? 'h-28 bg-gradient-to-t from-slate-400 to-slate-200 text-[#090814]' : 'h-24 bg-gradient-to-t from-orange-600 to-amber-500 text-[#090814]');
+                  const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : '🥉');
+                  return `
+                    <div class="flex flex-col items-center w-28 sm:w-36 animate-podium">
+                      <img src="${p.avatarUrl}" class="w-16 h-16 sm:w-20 sm:h-20 pixelated rounded-xl border-4 border-[#05040d] mb-2 ${rank === 1 ? 'animate-float' : ''}" />
+                      <div class="font-bold text-xs sm:text-sm text-white truncate max-w-full">${escapeHtml(p.name)}</div>
+                      <div class="font-silk text-[11px] text-emerald-300 mb-2">${(p.score || 0).toLocaleString()} PTS</div>
+                      <div class="w-full ${hClass} rounded-t-xl border-4 border-[#05040d] flex flex-col items-center justify-center font-pixel text-lg shadow-lg">
+                        <span>${medal}</span>
+                        <span class="text-xs mt-1">#${rank}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Full Scoreboard -->
+              <div class="max-w-xl mx-auto pixel-box-sm bg-[#121026] p-4 text-left space-y-2">
+                <div class="font-silk text-xs text-sky-300 mb-2">📊 FINAL SCOREBOARD</div>
+                ${sorted.map((p, idx) => `
+                  <div class="flex items-center justify-between gap-3 py-2 px-3 rounded ${idx === 0 ? 'bg-yellow-400/15 border border-yellow-400/40' : 'bg-[#1d1a3b]'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="font-pixel text-xs ${idx === 0 ? 'text-yellow-400' : 'text-slate-400'}">#${idx + 1}</span>
+                      <img src="${p.avatarUrl}" class="w-8 h-8 pixelated shrink-0" />
+                      <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</span>
+                    </div>
+                    <div class="font-silk text-xs text-emerald-400 shrink-0">
+                      ${(p.score || 0).toLocaleString()} PTS ${p.bestStreak >= 2 ? `🔥${p.bestStreak}x` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                ${isSolo ? `
+                  <button type="button" onclick="GameEngine.startSoloPlay(State.questionSets.find(s=>s.id===State.activeSetId) || State.questionSets[0])"
+                    class="pixel-btn bg-amber-400 text-[#090814] font-bold px-5 py-3 font-silk text-xs">
+                    🔁 Play Again
+                  </button>
+                ` : ''}
+                <button type="button" onclick="App.navigate('home')"
+                  class="pixel-btn bg-blue-600 text-white px-5 py-3 font-silk text-xs">
+                  🏠 Back to Home
+                </button>
+                ${State.teacherUnlocked ? `
+                  <button type="button" onclick="App.navigate('studio')"
+                    class="pixel-btn bg-emerald-500 text-[#090814] font-bold px-5 py-3 font-silk text-xs">
+                    🏫 Teacher Studio
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- MASTER RENDER ---------- */
+      render() {
+        const root = document.getElementById('app-root');
+        if (!root) return;
+        this.renderTopMarquee();
+
+        const teacherBtn = document.getElementById('nav-teacher-btn');
+        if (teacherBtn) {
+          teacherBtn.textContent = State.teacherUnlocked ? '🏫 Studio (Unlocked)' : '🏫 Teacher Mode';
+        }
+
+        switch (State.view) {
+          case 'avatars':    root.innerHTML = this.viewAvatars(); break;
+          case 'modes':      root.innerHTML = this.viewGameModes(); break;
+          case 'studio':     root.innerHTML = this.viewTeacherStudio(); break;
+          case 'github':     root.innerHTML = this.viewGitHubVault(); break;
+          case 'host-lobby': root.innerHTML = this.viewHostLobby(); break;
+          case 'host-game':  root.innerHTML = this.viewHostGame(); break;
+          case 'student-game': root.innerHTML = this.viewStudentGame(); break;
+          case 'solo-play':  root.innerHTML = this.viewSoloPlay(); break;
+          case 'victory':    root.innerHTML = this.viewVictoryScreen(); break;
+          default:           root.innerHTML = this.viewHome();
+        }
+      }
+    };
+
+    /* =========================================================================
+       12. ANIMATED PIXEL STARFIELD & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: 75 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          s: Math.random() < 0.7 ? 2 : 4,
+          v: 0.2 + Math.random() * 0.5,
+          c: ['#ffffff', '#22d3ee', '#ffd43b', '#c084fc'][Math.floor(Math.random() * 4)]
+        }));
+      }
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(st => {
+          st.y += st.v;
+          if (st.y > canvas.height) {
+            st.y = -4;
+            st.x = Math.random() * canvas.width;
+          }
+          ctx.fillStyle = st.c;
+          ctx.fillRect(Math.round(st.x), Math.round(st.y), st.s, st.s);
+        });
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      loop();
+    }
+
+    // Expose globals for inline handlers
+    window.State = State;
+    window.App = App;
+    window.GameEngine = GameEngine;
+    window.AvatarEngine = AvatarEngine;
+    window.SoundFX = SoundFX;
+    window.CutsceneEngine = CutsceneEngine;
+    window.GeminiBuilder = GeminiBuilder;
+    window.GitHubVault = GitHubVault;
+
+    // Keyboard shortcuts (1-4 / A-D) for rapid answering
+    document.addEventListener('keydown', (ev) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+      const idx = map[String(ev.key || '').toLowerCase()];
+      if (idx === undefined) return;
+      if (State.view === 'solo-play') GameEngine.submitSoloAnswer(idx);
+      else if (State.view === 'student-game') GameEngine.submitStudentAnswer(idx);
+      else if (State.view === 'host-game') GameEngine.submitHostBoardAnswer(idx);
+    });
+
+    window.onload = function () {
+      initStarfield();
+      App.render();
+    };
+  </script>
+</body>
+</html>
